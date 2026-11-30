@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Onboarding | Lusitânia</title>
+<meta name="description" content="Complete your Lusitânia client onboarding information.">
+<style>
+:root {
+  --green:#176b3a;
+  --dark:#08251b;
+  --light:#f1f6f0;
+  --gold:#d7bd79;
+  --white:#ffffff;
+  --text:#25342b;
+  --muted:#718078;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+header {
+  background:var(--dark);
+  color:white;
+  padding:24px;
+  text-align:center;
+}
+header h1 {
+  margin:0;
+  font-size:25px;
+  letter-spacing:1px;
+}
+header p {
+  color:#c6d8cd;
+  margin:8px 0 0;
+  font-size:14px;
+}
+main {
+  max-width:760px;
+  margin:35px auto;
+  padding:0 16px;
+}
+.card {
+  background:white;
+  border-radius:16px;
+  padding:26px;
+  box-shadow:0 8px 30px rgba(0,0,0,.05);
+}
+.intro {
+  text-align:center;
+  margin-bottom:25px;
+}
+.intro h2 {
+  color:var(--dark);
+  margin-top:0;
+}
+.intro p {
+  color:var(--muted);
+  line-height:1.6;
+}
+.section {
+  border-top:1px solid #e6ece7;
+  padding-top:22px;
+  margin-top:24px;
+}
+.section h3 {
+  color:var(--dark);
+  margin-top:0;
+  margin-bottom:16px;
+}
+label {
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  margin-bottom:7px;
+}
+input,select,textarea {
+  width:100%;
+  padding:13px;
+  border:1px solid #d9e2dc;
+  border-radius:9px;
+  background:white;
+  font-size:15px;
+  outline:none;
+}
+input:focus,select:focus,textarea:focus {
+  border-color:var(--green);
+  box-shadow:0 0 0 2px #176b3a18;
+}
+.field {
+  margin-bottom:17px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.options {
+  display:grid;
+  gap:10px;
+}
+.option {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  border:1px solid #dce5de;
+  padding:13px;
+  border-radius:9px;
+  cursor:pointer;
+}
+.option input {
+  width:auto;
+  margin:0;
+}
+.option span {
+  font-weight:normal;
+}
+.notice {
+  background:#f7f5ed;
+  border-left:4px solid var(--gold);
+  padding:13px;
+  font-size:13px;
+  line-height:1.6;
+  border-radius:5px;
+  margin:18px 0;
+}
+button {
+  width:100%;
+  background:var(--green);
+  color:white;
+  border:0;
+  padding:15px;
+  border-radius:9px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+button:hover {background:#12572e}
+.small {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  text-align:center;
+  margin-top:17px;
+}
+#message {
+  display:none;
+  background:#fff4e5;
+  border:1px solid #e8c58e;
+  color:#72501d;
+  border-radius:9px;
+  padding:15px;
+  margin-top:15px;
+  line-height:1.6;
+}
+footer {
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:550px) {
+  .grid {grid-template-columns:1fr}
+  .card {padding:19px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LUSITÂNIA</h1>
+  <p>Client Onboarding</p>
+</header>
+
+<main>
+<div class="card">
+
+<div class="intro">
+  <h2>Complete Your Profile</h2>
+  <p>
+    Welcome. This page is designed to collect the additional
+    information needed to complete your client profile.
+    Please provide only the information you are comfortable sharing.
+  </p>
+</div>
+
+<form id="onboardingForm">
+
+<div class="section">
+<h3>Personal Information</h3>
+
+<div class="field">
+<label for="fullname">Full name</label>
+<input id="fullname" name="fullname" autocomplete="name"
+placeholder="Your full name">
+</div>
+
+<div class="grid">
+<div class="field">
+<label for="username">Preferred username</label>
+<input id="username" name="username"
+placeholder="Choose a username">
+</div>
+
+<div class="field">
+<label for="email">Email address</label>
+<input id="email" name="email" type="email"
+autocomplete="email" placeholder="Your email">
+</div>
+</div>
+
+<div class="grid">
+<div class="field">
+<label for="country">Country of residence</label>
+<input id="country" name="country" placeholder="Country">
+</div>
+
+<div class="field">
+<label for="age">Age range</label>
+<select id="age" name="age">
+<option value="">Select</option>
+<option>Under 25</option>
+<option>25–34</option>
+<option>35–44</option>
+<option>45–54</option>
+<option>55–64</option>
+<option>65 or older</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h3>Retirement Information</h3>
+
+<div class="field">
+<label for="stage">Your retirement stage</label>
+<select id="stage" name="stage">
+<option value="">Select</option>
+<option>Planning for retirement</option>
+<option>Within 10 years of retirement</option>
+<option>Recently retired</option>
+<option>Already retired</option>
+<option>Exploring my options</option>
+</select>
+</div>
+
+<div class="field">
+<label for="amount">Estimated amount you may allocate</label>
+<select id="amount" name="amount">
+<option value="">Prefer not to say</option>
+<option>Under $5,000</option>
+<option>$5,000–$10,000</option>
+<option>$10,000–$25,000</option>
+<option>$25,000–$50,000</option>
+<option>$50,000–$100,000</option>
+<option>Over $100,000</option>
+</select>
+</div>
+
+<div class="field">
+<label for="portfolio">Portfolio preference</label>
+<select id="portfolio" name="portfolio">
+<option value="">Not sure yet</option>
+<option>Retirement Growth</option>
+<option>Balanced</option>
+<option>Secure Income</option>
+<option>Flexible Income</option>
+<option>Wealth Builder</option>
+</select>
+</div>
+</div>
+
+<div class="section">
+<h3>Preferred Deposit Method</h3>
+
+<p class="small" style="text-align:left">
+This is only a preference. No deposit or payment will be
+requested or processed on this page.
+</p>
+
+<div class="options">
+<label class="option">
+<input type="radio" name="deposit" value="Bank checking">
+<span>Bank account — Checking</span>
+</label>
+
+<label class="option">
+<input type="radio" name="deposit" value="Bank savings">
+<span>Bank account — Savings</span>
+</label>
+
+<label class="option">
+<input type="radio" name="deposit" value="Cryptocurrency">
+<span>Cryptocurrency</span>
+</label>
+
+<label class="option">
+<input type="radio" name="deposit" value="PayPal">
+<span>PayPal</span>
+</label>
+
+<label class="option">
+<input type="radio" name="deposit" value="Other">
+<span>Other method</span>
+</label>
+
+<label class="option">
+<input type="radio" name="deposit" value="Undecided">
+<span>I'll decide later</span>
+</label>
+</div>
+
+<div class="field" style="margin-top:17px">
+<label for="depositdetails">Additional preference (optional)</label>
+<textarea id="depositdetails" name="depositdetails"
+rows="3" placeholder="Anything else you want us to know"></textarea>
+</div>
+</div>
+
+<div class="section">
+<h3>Additional Information</h3>
+
+<div class="field">
+<label for="notes">Questions or notes (optional)</label>
+<textarea id="notes" name="notes" rows="4"
+placeholder="Share anything relevant to your onboarding"></textarea>
+</div>
+</div>
+
+<div class="notice">
+<strong>Privacy notice:</strong> This page is currently a
+development preview. It is not connected to the live database.
+Do not enter confidential financial information, bank account
+numbers, passwords, wallet keys or sensitive documents.
+</div>
+
+<button type="submit">Continue</button>
+
+<div id="message">
+<strong>Preview only.</strong><br>
+The onboarding page design is ready, but secure authentication
+and database submission have not yet been connected.
+Your information has not been submitted or saved.
+</div>
+
+</form>
+</div>
+</main>
+
+<footer>
+Lusitânia · Client Onboarding · Development Preview
+</footer>
+
+<script>
+document.getElementById("onboardingForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  document.getElementById("message").style.display="block";
+  document.getElementById("message").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+});
+</script>
+
+</body>
+</html>
