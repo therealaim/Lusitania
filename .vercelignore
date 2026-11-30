@@ -1,0 +1,7 @@
+.git
+backups
+*.zip
+supabase
+.env
+.env.*
+node_modules

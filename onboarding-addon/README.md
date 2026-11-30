@@ -1,20 +1,21 @@
-# Lusitania Onboarding Add-on
+# Lusitania Onboarding Preview
 
-This module is isolated from the existing website.
+This isolated page is a visual and client-side validation preview.
 
-Existing application files are preserved.
+URL after deployment:
+`/onboarding-addon/`
 
-Workflow:
-1. Application approval
-2. Approval email
-3. Secure onboarding link
-4. Client authentication
-5. Profile completion
-6. Deposit preference selection
-7. Supabase submission
-8. Admin review
+It is NOT connected to:
+- Supabase authentication
+- Client accounts
+- Existing application approvals
+- Profiles table
+- Admin dashboard
+- Payments or financial services
 
-No funds are accepted or processed by this module.
+Form submission is client-side only and sends/saves no information.
 
-Integration requires verification of the existing
-Supabase authentication, schema, and application flow.
+Do not enter real personal or financial data.
+
+Backend integration requires a verified authenticated-user workflow,
+authorization policies, schema review, and security testing.
