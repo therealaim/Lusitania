@@ -1,16 +1,10 @@
-LUSITANIA ONBOARDING ADD-ON
+# Lusitania Onboarding Add-on
 
-This module is intentionally isolated from the existing website.
+This module is isolated from the existing website.
 
-Existing admin.js, get-started.html, admin.html,
-Supabase configuration, and current authentication
-must not be overwritten.
+Existing application files are preserved.
 
-Integration requires verification of the existing
-Supabase authentication and application schema.
-
-Planned workflow:
-
+Workflow:
 1. Application approval
 2. Approval email
 3. Secure onboarding link
@@ -20,4 +14,7 @@ Planned workflow:
 7. Supabase submission
 8. Admin review
 
-No money is accepted or processed by this module.
+No funds are accepted or processed by this module.
+
+Integration requires verification of the existing
+Supabase authentication, schema, and application flow.
