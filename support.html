@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support & FAQ — Lusitânia</title>
+<meta name="description" content="Lusitânia FAQ assistant and support request form. Get answers about portfolios, fees, eligibility and getting started.">
+<meta name="theme-color" content="#0F3D2E">
+<meta property="og:title" content="Support & FAQ — Lusitânia"><meta property="og:description" content="Lusitânia FAQ assistant and support request form. Get answers about portfolios, fees, eligibility and getting started."><meta property="og:type" content="website"><meta property="og:image" content="assets/img/social-share.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/config.js"></script><script src="assets/js/modules.js"></script><script src="assets/js/app.js" defer></script>
+</head>
+<body data-page="support">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<noscript><div style="background:#FFF1C9;padding:14px;text-align:center">This website needs JavaScript for navigation, the calculator and forms. Please enable JavaScript.</div></noscript>
+<main id="main">
+<section class="phead"><div class="container"><span class="eyebrow">Support</span><h1>How can we help?</h1><p>Start with our FAQ assistant for quick answers, or send a request to a support representative.</p></div></section>
+<section class="section"><div class="container split" style="align-items:start">
+ <div class="reveal"><div data-assistant></div></div>
+ <div class="reveal"><h2>All frequently asked questions</h2><div data-faq></div></div>
+</div></section>
+<section class="section alt" id="human"><div class="container split">
+ <div class="reveal"><span class="eyebrow">Human support</span><h2>Speak to a Support Representative</h2><p class="lead">Fill in the form and a member of our team will follow up by email. If your request could not be sent, we will tell you straight away.</p><div class="note"><span data-icon="lock"></span><p>Please don’t include passwords, account numbers or identity documents. We will never ask for them by form or email.</p></div></div>
+ <form class="form-card reveal" data-form="human_support" novalidate aria-label="Support representative request">
+  <input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="field"><label for="hs-name">Full name</label><input id="hs-name" name="full_name" type="text" required maxlength="100" autocomplete="name"></div><div class="field"><label for="hs-email">Email address</label><input id="hs-email" name="email" type="email" required maxlength="120" autocomplete="email"></div><div class="field"><label for="hs-country">Country</label><select id="hs-country" name="country" data-country-select required></select></div>
+  <div class="field"><label for="hs-topic">Topic</label><select id="hs-topic" name="topic" required><option value="">Select a topic</option><option>General question</option><option>Investment portfolios</option><option>Fees and pricing</option><option>Eligibility and countries</option><option>Branch or location</option><option>Website problem</option><option>Other</option></select></div>
+  <div class="field"><label for="hs-msg">Message</label><textarea id="hs-msg" name="message" required maxlength="1500"></textarea></div>
+  <label class="check"><input type="checkbox" id="hs-ok" name="consent" required><span>I have read the <a href="legal.html#privacy" target="_blank">Privacy Policy</a> and agree that Lusitânia may use these details to respond to my request.</span></label><button class="btn btn-gold btn-block" type="submit">Send to support</button><div class="form-status" role="status" aria-live="polite"></div>
+ </form>
+</div></section>
+
+</main>
+<div id="site-footer"></div>
+</body>
+</html>

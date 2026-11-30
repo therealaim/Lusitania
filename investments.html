@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment Opportunities — Lusitânia</title>
+<meta name="description" content="Compare Lusitânia's five retirement-focused portfolios: Secure Income, Balanced, Retirement Growth, Wealth Builder and Flexible Income. Compare objectives, risk levels, fees and terms.">
+<meta name="theme-color" content="#0F3D2E">
+<meta property="og:title" content="Investment Opportunities — Lusitânia"><meta property="og:description" content="Compare Lusitânia's five retirement-focused portfolios: Secure Income, Balanced, Retirement Growth, Wealth Builder and Flexible Income. Compare objectives, risk levels, fees and terms."><meta property="og:type" content="website"><meta property="og:image" content="assets/img/social-share.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/config.js"></script><script src="assets/js/modules.js"></script><script src="assets/js/app.js" defer></script>
+</head>
+<body data-page="investments">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<noscript><div style="background:#FFF1C9;padding:14px;text-align:center">This website needs JavaScript for navigation, the calculator and forms. Please enable JavaScript.</div></noscript>
+<main id="main">
+<section class="phead"><div class="container"><span class="eyebrow">Investment opportunities</span><h1>Five portfolios, one clear purpose</h1><p>Each Lusitânia portfolio is built around a different retirement goal and a different level of risk. Compare them calmly, then ask us anything.</p></div></section>
+<section class="section"><div class="container">
+ <div class="note warn"><span data-icon="alert"></span><p><strong>Please read before investing.</strong> Investing involves risk, including loss of principal. Past performance does not guarantee future results. Minimums, fees and allocations below are summaries; full terms are provided before you invest.</p></div>
+ <div class="grid g3 pfs" data-portfolio-cards></div>
+</div></section>
+
+<section class="section alt" id="details"><div class="container">
+ <div class="head reveal"><span class="eyebrow">Portfolio details</span><h2>Objectives, allocation and terms</h2><p class="lead">Select any portfolio to see its objective, target allocation, fees, withdrawal terms, liquidity and restrictions. <span data-rate-note></span></p></div>
+ <div data-portfolio-details></div>
+</div></section>
+
+<section class="section" id="fees"><div class="container">
+ <div class="head reveal"><span class="eyebrow">Fees &amp; pricing</span><h2>What you would pay, explained simply</h2></div>
+ <div data-fees></div>
+</div></section>
+
+<section class="section alt" id="inquiry"><div class="container split">
+ <div class="reveal"><span class="eyebrow">Investment inquiry</span><h2>Ask about a portfolio</h2><p class="lead">Tell us which portfolio you are curious about and our team will reply by email. Please do not include account numbers, identity documents or other sensitive financial details.</p><div class="note"><span data-icon="lock"></span><p>We never ask for passwords or payment details on this website.</p></div></div>
+ <form class="form-card reveal" data-form="investment_inquiry" novalidate aria-label="Investment inquiry form">
+  <input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="form-grid"><div class="field"><label for="iq-first">First name</label><input id="iq-first" name="first_name" type="text" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="iq-last">Last name</label><input id="iq-last" name="last_name" type="text" required maxlength="60" autocomplete="family-name"></div></div>
+  <div class="field"><label for="iq-email">Email address</label><input id="iq-email" name="email" type="email" required maxlength="120" autocomplete="email"></div><div class="field"><label for="iq-country">Country of residence</label><select id="iq-country" name="country" data-country-select required></select></div>
+  <div class="field"><label for="iq-pf">Portfolio of interest</label><select id="iq-pf" name="portfolio" data-portfolio-select></select></div>
+  <div class="field"><label for="iq-msg">Your question <small>(optional)</small></label><textarea id="iq-msg" name="message" maxlength="1500"></textarea></div>
+  <label class="check"><input type="checkbox" id="iq-ok" name="consent" required><span>I have read the <a href="legal.html#privacy" target="_blank">Privacy Policy</a> and agree that Lusitânia may use these details to respond to my request.</span></label><button class="btn btn-gold btn-block" type="submit">Send inquiry</button><div class="form-status" role="status" aria-live="polite"></div>
+ </form>
+</div></section>
+
+</main>
+<div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+/* ---------------------------------------------------------------
+   SUPABASE CONNECTION — the ONLY two values you need to edit.
+   Supabase Dashboard → Project Settings → API:
+     url     = "Project URL"            e.g. https://abcdxyz.supabase.co
+     anonKey = "anon public" API key    (safe to publish; Row Level Security protects data)
+   NEVER paste the "service_role" key here.
+---------------------------------------------------------------- */
+window.LUS_SUPABASE = {
+  url: "",
+  anonKey: ""
+};

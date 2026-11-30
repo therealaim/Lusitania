@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Lusitânia</title><meta name="robots" content="noindex, nofollow, noarchive"><meta name="theme-color" content="#0F3D2E">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/admin.js" defer></script>
+</head>
+<body class="admin">
+<main>
+<section class="admin-login" id="admin-login">
+ <div class="form-card narrow">
+  <img class="admin-logo" src="assets/img/logo-full.webp" alt="Lusitânia — Global Retirement &amp; Investment" width="170" height="170">
+  <h1 style="font-size:1.8rem;text-align:center">Admin sign in</h1>
+  <p class="small" style="text-align:center">Authorised staff only.</p>
+  <form id="admin-form" novalidate aria-label="Admin sign in">
+   <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="username" required></div>
+   <div class="field"><label for="a-pass">Password</label><input id="a-pass" name="password" type="password" autocomplete="current-password" required></div>
+   <button class="btn btn-primary btn-block" type="submit">Sign in</button><div class="form-status" id="admin-login-status" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+
+<section class="admin-app" id="admin-app" hidden>
+ <div class="admin-bar"><div class="container admin-bar-in"><span class="admin-brand"><img src="assets/img/logo-icon.webp" alt="" width="34" height="34"> <b>Lusitânia Admin</b></span><span class="small" id="admin-email"></span>
+  <span class="admin-bar-act"><button class="btn btn-ghost btn-sm" type="button" data-admin-pw>Change password</button><button class="btn btn-outline btn-sm" type="button" data-admin-out>Sign out</button></span></div></div>
+ <div class="container" style="padding-top:24px;padding-bottom:60px">
+  <div class="form-status" id="admin-status" role="status"></div>
+  <div class="tabs" role="tablist" aria-label="Admin sections">
+   <button role="tab" data-tab="overview" aria-selected="true" type="button">Overview</button><button role="tab" data-tab="submissions" aria-selected="false" type="button">Submissions</button><button role="tab" data-tab="users" aria-selected="false" type="button">Users</button><button role="tab" data-tab="events" aria-selected="false" type="button">Site events</button>
+  </div>
+
+  <div data-panel="overview">
+   <div class="kpis" id="kpis"></div>
+   <div class="grid g2" style="margin-top:20px">
+    <div class="card"><h3>Submissions per day (last 30 days)</h3><div id="chart-days"></div></div>
+    <div class="card"><h3>Submissions by form</h3><div id="t-types" class="tbl-wrap"></div></div>
+    <div class="card"><h3>Top pages</h3><div id="t-pages" class="tbl-wrap"></div></div>
+    <div class="card"><h3>Traffic sources</h3><div id="t-sources" class="tbl-wrap"></div></div>
+    <div class="card"><h3>Visitor actions</h3><div id="t-evt" class="tbl-wrap"></div></div>
+    <div class="card"><h3>Submissions by country</h3><div id="t-countries" class="tbl-wrap"></div></div>
+   </div>
+   <p class="small" style="margin-top:16px">Figures come only from data stored in your database. Unique visitors, devices, browsers and visitor countries are reported by Cloudflare Web Analytics in your Cloudflare dashboard.</p>
+  </div>
+
+  <div data-panel="submissions" hidden>
+   <div class="filters">
+    <select id="f-type" aria-label="Form type"><option value="">All forms</option><option value="contact_request">Contact request</option><option value="assistance_request">Assistance request</option><option value="human_support">Support request</option><option value="branch_inquiry">Location request</option><option value="investment_inquiry">Investment inquiry</option></select>
+    <select id="f-status" aria-label="Status"><option value="">Any status</option><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select>
+    <input id="f-q" type="search" placeholder="Search name or email" aria-label="Search" maxlength="60">
+    <button class="btn btn-primary btn-sm" type="button" id="f-go">Search</button><button class="btn btn-outline btn-sm" type="button" id="f-csv">Export CSV</button>
+   </div>
+   <div class="form-status" id="subs-status" role="status"></div>
+   <div class="tbl-wrap" id="t-subs"></div>
+   <div class="pager"><button class="btn btn-outline btn-sm" type="button" id="pg-prev">Previous</button><span class="small" id="pg-info"></span><button class="btn btn-outline btn-sm" type="button" id="pg-next">Next</button></div>
+  </div>
+
+  <div data-panel="users" hidden><div class="tbl-wrap" id="t-users"></div></div>
+  <div data-panel="events" hidden><p class="small">The 200 most recent anonymous site events. Events never contain names or emails.</p><div class="tbl-wrap" id="t-events"></div></div>
+ </div>
+</section>
+
+<dialog id="sub-dialog" aria-labelledby="d-title"><div class="dlg">
+ <div class="dlg-h"><h2 id="d-title" style="font-size:1.3rem;margin:0"></h2><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">Close</button></div>
+ <h4>Submission</h4><dl id="d-data" class="kvs"></dl><h4>Context</h4><dl id="d-ctx" class="kvs"></dl>
+ <div class="form-grid"><div class="field"><label for="d-status">Status</label><select id="d-status"><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select></div></div>
+ <div class="field"><label for="d-notes">Internal notes</label><textarea id="d-notes" maxlength="5000"></textarea></div>
+ <div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="d-save">Save</button><a class="btn btn-gold btn-sm" id="d-mail" href="#" rel="noopener">Reply by email</a><button class="btn btn-ghost btn-sm" type="button" id="d-del" style="color:#8a1f17">Delete</button></div>
+ <div class="form-status" id="d-st" role="status"></div></div></dialog>
+
+<dialog id="pw-dialog" aria-label="Change password"><div class="dlg"><div class="dlg-h"><h2 style="font-size:1.3rem;margin:0">Change password</h2><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">Close</button></div>
+ <form id="pw-form" novalidate><div class="field"><label for="p1">New password</label><input id="p1" name="p1" type="password" autocomplete="new-password" maxlength="72"><small class="hint">At least 12 characters, with a letter and a number.</small></div><div class="field"><label for="p2">Confirm password</label><input id="p2" name="p2" type="password" autocomplete="new-password" maxlength="72"></div><button class="btn btn-primary btn-block" type="submit">Update password</button><div class="form-status" id="pw-st" role="status"></div></form></div></dialog>
+</main>
+</body>
+</html>

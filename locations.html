@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Lusitânia Near You — Locations</title>
+<meta name="description" content="Ask whether Lusitânia has a location or regional assistance near you. Location inquiry form: no unverified branches are shown.">
+<meta name="theme-color" content="#0F3D2E">
+<meta property="og:title" content="Find Lusitânia Near You — Locations"><meta property="og:description" content="Ask whether Lusitânia has a location or regional assistance near you. Location inquiry form: no unverified branches are shown."><meta property="og:type" content="website"><meta property="og:image" content="assets/img/social-share.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/config.js"></script><script src="assets/js/modules.js"></script><script src="assets/js/app.js" defer></script>
+</head>
+<body data-page="locations">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<noscript><div style="background:#FFF1C9;padding:14px;text-align:center">This website needs JavaScript for navigation, the calculator and forms. Please enable JavaScript.</div></noscript>
+<main id="main">
+<section class="phead"><div class="container"><span class="eyebrow">Locations</span><h1>Find Lusitânia near you</h1><p>Tell us where you are located and our team can help you check for available locations or regional assistance.</p></div></section>
+<section class="section"><div class="container split" style="align-items:start">
+ <div class="reveal"><div data-branches></div><div class="pic global photo" role="img" aria-label="Decorative globe with connecting arcs" style="margin-top:22px"></div><p class="small" style="margin-top:14px">Lusitânia is headquartered in Ontario, Canada. This is a location <em>inquiry</em>, not a branch directory. We never show unverified branches.</p></div>
+ <form class="form-card reveal" data-form="branch_inquiry" novalidate aria-label="Location request form">
+  <input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="geo_lat"><input type="hidden" name="geo_lng">
+  <div class="field"><label for="br-country">Country</label><select id="br-country" name="country" data-country-select required></select></div>
+  <div class="form-grid"><div class="field"><label for="br-city">City</label><input id="br-city" name="city" type="text" required maxlength="80" autocomplete="address-level2"></div><div class="field"><label for="br-postal">ZIP / postal code <small>(optional)</small></label><input id="br-postal" name="postal_code" type="text"  maxlength="14" autocomplete="postal-code"></div></div>
+  <div class="field"><button type="button" class="btn btn-outline btn-sm" data-geo>Use my approximate location (optional)</button><small class="hint" data-geo-status>Your browser will ask permission. Nothing is shared unless you allow it and submit the form.</small></div>
+  <div class="form-grid"><div class="field"><label for="br-name">Your name</label><input id="br-name" name="full_name" type="text" required maxlength="100" autocomplete="name"></div><div class="field"><label for="br-email">Email address</label><input id="br-email" name="email" type="email" required maxlength="120" autocomplete="email"></div></div>
+  <div class="field"><label for="br-msg">Message <small>(optional)</small></label><textarea id="br-msg" name="message" maxlength="1500"></textarea></div>
+  <label class="check"><input type="checkbox" id="br-ok" name="consent" required><span>I have read the <a href="legal.html#privacy" target="_blank">Privacy Policy</a> and agree that Lusitânia may use these details to respond to my request.</span></label><button class="btn btn-gold btn-block" type="submit">Send location request</button><div class="form-status" role="status" aria-live="polite"></div>
+ </form>
+</div></section>
+
+</main>
+<div id="site-footer"></div>
+</body>
+</html>
