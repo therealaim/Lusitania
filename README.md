@@ -1,30 +1,31 @@
-# LUSITÂNIA — Global Retirement & Investment
+# simplelusitania
 
-Static website (HTML/CSS/JS, no build step) with Supabase as the backend.
+Static site (HTML/CSS/JS, no build step) with Supabase as the only backend. See `BUTTONS.md` for what every button does.
 
-## 1. Connect Supabase (the only edit required)
-1. Create a project at supabase.com.
-2. SQL Editor → paste all of `supabase/setup.sql` → Run. (Safe to re-run.)
-3. Project Settings → API: copy the **Project URL** and the **anon public key** into `assets/js/supabase-config.js`.
-4. Authentication → URL Configuration: set Site URL to `https://YOUR-DOMAIN` and add `https://YOUR-DOMAIN/account.html` as a redirect URL.
-5. Recommended: keep "Confirm email" on, and configure custom SMTP (Authentication → SMTP) so confirmation and reset emails come from your domain.
-6. If you use a custom Supabase domain, add it to `connect-src` in `_headers`.
+## How it works
+1. A visitor taps **Get Started** and completes the eligibility form (name, username, email, country, age range, stage, planned amount, optional portfolio). No password is collected.
+2. It appears in the admin panel (`/admin.html` → Submissions → "Eligibility (Get Started)").
+3. You open it and choose:
+   - **Approve & email login**: marks Approved, generates a one-time temporary password (shown once, never stored) and opens an email to the applicant with their username and that password.
+   - **Ask for more info**: marks "More info needed" and opens a draft email.
+   - **Decline**.
+   The emails open in your own mail app, so nothing extra is needed in the backend.
 
-## 2. Admin
-Open `/admin.html`. Sign in with the admin account created by the SQL (email `info.lusitania@proton.me`). **Change the password immediately** under "Change password" — it was shared in plain text. Admin rights are tied to the user id in `public.admins`, so nobody gains access by registering that email elsewhere. To change the admin email/password in the SQL, edit the DO block before running.
+There is no customer login on this website. The temporary password is for whatever platform or portal you give approved clients access to; this site does not check it.
 
-Admin features: overview KPIs (real stored data only), submissions with status/notes/delete/CSV export, users, analytics events.
+## Setup (Supabase)
+1. Supabase → SQL Editor → run `supabase/setup.sql` (new project) **or** `supabase/update.sql` (if you ran the earlier setup before). Both are safe to re-run.
+2. `assets/js/supabase-config.js` holds the Project URL and the publishable key (already filled in).
+3. **Authentication → Sign In / Providers → turn OFF "Allow new users to sign up"**. Customers do not register here; this stops anyone from creating accounts through the API. The admin login keeps working.
+4. Admin: `/admin.html`, `info.lusitania@proton.me`. Change the password after first login.
 
-## 3. Deploy
-Upload the folder as is: Netlify (drag and drop), Cloudflare Pages, Vercel or GitHub Pages. `_headers` (security headers and CSP) applies on Netlify and Cloudflare Pages; on other hosts add equivalent headers.
+## Deploy
+Upload the folder contents (so `index.html` is at the top level) to Vercel, Netlify, Cloudflare Pages or GitHub Pages. The `_headers` file (security headers) applies on Netlify and Cloudflare Pages only.
 
-## 4. Optional analytics
-Cloudflare Web Analytics: put your token in `assets/js/config.js` (`analytics.cloudflareToken`). Empty = no beacon. Cloudflare's script does not support custom events; the site's own anonymous events go to Supabase `site_events` (respects Do Not Track / Global Privacy Control).
+## Optional
+Cloudflare Web Analytics token: `analytics.cloudflareToken` in `assets/js/config.js`. Empty means no beacon.
 
-## 5. Please review before launch
-- Business terms in `assets/js/config.js` (fees, minimums, withdrawal/liquidity wording, governing law Ontario) are sensible defaults; confirm they match your real offering.
-- Legal pages need review by qualified counsel. Offering investments may require securities registration in Ontario and in each country you serve.
-- Hero and portfolio art are SVG scenes; drop photos in via the `--img-*` variables at the top of `assets/css/styles.css`.
-
-## 6. Testing notes
-180 automated browser checks passed in Chrome against mocked Supabase and exchange-rate responses. The SQL was not run against a live Postgres here; run it and sign in at `/admin.html` to confirm. Not tested in Safari/Firefox or on real devices.
+## Please review before launch
+- Fees, minimums, withdrawal wording and the Ontario governing law are defaults set in `assets/js/config.js`; confirm they match your real offering.
+- Have counsel review the legal pages. Securities registration may be required.
+- The FAQ assistant is automated with ready-made answers and says so.

@@ -46,8 +46,8 @@
 
   <div data-panel="submissions" hidden>
    <div class="filters">
-    <select id="f-type" aria-label="Form type"><option value="">All forms</option><option value="contact_request">Contact request</option><option value="assistance_request">Assistance request</option><option value="human_support">Support request</option><option value="branch_inquiry">Location request</option><option value="investment_inquiry">Investment inquiry</option></select>
-    <select id="f-status" aria-label="Status"><option value="">Any status</option><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select>
+    <select id="f-type" aria-label="Form type"><option value="">All forms</option><option value="contact_request">Contact request</option><option value="assistance_request">Assistance request</option><option value="human_support">Support request</option><option value="eligibility">Eligibility (Get Started)</option><option value="branch_inquiry">Location request</option><option value="investment_inquiry">Investment inquiry</option></select>
+    <select id="f-status" aria-label="Status"><option value="">Any status</option><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="more_info">More info needed</option><option value="declined">Declined</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select>
     <input id="f-q" type="search" placeholder="Search name or email" aria-label="Search" maxlength="60">
     <button class="btn btn-primary btn-sm" type="button" id="f-go">Search</button><button class="btn btn-outline btn-sm" type="button" id="f-csv">Export CSV</button>
    </div>
@@ -64,7 +64,9 @@
 <dialog id="sub-dialog" aria-labelledby="d-title"><div class="dlg">
  <div class="dlg-h"><h2 id="d-title" style="font-size:1.3rem;margin:0"></h2><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">Close</button></div>
  <h4>Submission</h4><dl id="d-data" class="kvs"></dl><h4>Context</h4><dl id="d-ctx" class="kvs"></dl>
- <div class="form-grid"><div class="field"><label for="d-status">Status</label><select id="d-status"><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select></div></div>
+ <div class="dlg-actions" id="d-elig" hidden><button class="btn btn-gold btn-sm" type="button" id="d-approve" title="Approve, generate a temporary password and open the email">Approve &amp; email login</button><button class="btn btn-outline btn-sm" type="button" id="d-moreinfo" title="Mark as more info needed and open an email">Ask for more info</button><button class="btn btn-ghost btn-sm" type="button" id="d-decline" style="color:#8a1f17" title="Mark as declined">Decline</button></div>
+ <div class="note" id="d-cred" hidden></div>
+ <div class="form-grid"><div class="field"><label for="d-status">Status</label><select id="d-status"><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="more_info">More info needed</option><option value="declined">Declined</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select></div></div>
  <div class="field"><label for="d-notes">Internal notes</label><textarea id="d-notes" maxlength="5000"></textarea></div>
  <div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="d-save">Save</button><a class="btn btn-gold btn-sm" id="d-mail" href="#" rel="noopener">Reply by email</a><button class="btn btn-ghost btn-sm" type="button" id="d-del" style="color:#8a1f17">Delete</button></div>
  <div class="form-status" id="d-st" role="status"></div></div></dialog>

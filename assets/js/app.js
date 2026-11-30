@@ -158,14 +158,10 @@
       '<div class="cs-cur"><label>Display currency <select data-cs-cur></select></label></div>' +
       '<p class="cs-note">' + esc(C.messages.currencyNote) + "</p></div></div>";
   }
-  function loggedIn() { var x = LUS.sb && LUS.sb.session(); return !!(x && x.user); }
   function buildHeader() {
     var el = $("#site-header"); if (!el) return;
-    var li = loggedIn();
-    var act = li ? '<a class="btn btn-gold btn-sm hide-m" href="account.html" data-acct>My Account</a>'
-      : '<a class="btn btn-ghost btn-sm hide-m" href="account.html#login">Log in</a><a class="btn btn-gold btn-sm hide-m" href="account.html#register" data-track="cta_get_started">Get Started</a>';
-    var dcta = li ? '<a class="btn btn-gold btn-block" href="account.html">My Account</a>'
-      : '<a class="btn btn-outline btn-block" href="account.html#login">Log in</a><a class="btn btn-gold btn-block" href="account.html#register" data-track="cta_get_started">Get Started</a>';
+    var act = '<a class="btn btn-gold btn-sm hide-m" href="get-started.html" data-track="cta_get_started">Get Started</a>';
+    var dcta = '<a class="btn btn-gold btn-block" href="get-started.html" data-track="cta_get_started">Get Started</a>';
     el.innerHTML = '<header class="hdr"><div class="container hdr-in">' +
       '<a class="brand" href="index.html" aria-label="' + esc(C.brand.short) + ' — home"><img src="' + C.brand.logos.icon + '" alt="" width="52" height="52"><span class="brand-t"><b>' + esc(C.brand.name) + "</b><small>" + esc(C.brand.tagline.toUpperCase()) + "</small></span></a>" +
       '<nav class="nav" aria-label="Main">' + nav.map(function (n) { return '<a href="' + n[1] + '"' + (isActive(n[1]) ? ' aria-current="page"' : "") + ">" + n[0] + "</a>"; }).join("") + "</nav>" +
@@ -265,8 +261,8 @@
       context: { page: location.pathname.split("/").pop() || "index.html", site_country: S.country, display_currency: S.currency, attribution: attr || {} } };
     inflight[key] = true;
     return LUS.sb.rest("POST", "submissions", { body: row, prefer: "return=minimal" })
-      .then(function () { last[key] = Date.now(); sstore("lus_sent", last); return { status: "success", message: M.success }; })
-      .catch(function (e) { var rl = e && (e.status === 429 || e.code === "PT429" || /rate_limited/.test(e.message || "")); return { status: "error", message: rl ? M.rateLimited : M.error }; })
+      .then(function () { last[key] = Date.now(); sstore("lus_sent", last); return { status: "success", message: formType === "eligibility" ? "Thank you. We will review your details and email you at the address provided." : M.success }; })
+      .catch(function (e) { if (formType === "eligibility" && e && (e.status === 409 || e.code === "23505")) return { status: "error", message: "That username is already taken. Please choose another." }; var rl = e && (e.status === 429 || e.code === "PT429" || /rate_limited/.test(e.message || "")); return { status: "error", message: rl ? M.rateLimited : M.error }; })
       .then(function (res) { delete inflight[key]; return res; });
   };
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); }
@@ -284,6 +280,7 @@
       var v = (f.type === "checkbox") ? f.checked : String(f.value || "").trim(), msg = "";
       if (f.required && (f.type === "checkbox" ? !v : !v)) msg = f.type === "checkbox" ? "Please confirm to continue." : "This field is required.";
       else if (f.type === "email" && v && !EMAIL.test(v)) msg = "Please enter a valid email address.";
+      else if (f.pattern && v && !new RegExp("^(?:" + f.pattern + ")$").test(v)) msg = "Use 4–24 letters, numbers, dots or underscores.";
       else if (f.maxLength > 0 && String(v).length > f.maxLength) msg = "Too long.";
       setErr(f, msg); if (msg) { ok = false; first = first || f; }
     });
@@ -295,7 +292,8 @@
       if (!status) { status = document.createElement("div"); status.className = "form-status"; status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); form.appendChild(status); }
       function show(kind, msg) { status.className = "form-status show " + kind; status.innerHTML = '<span class="st-ic">' + icon(kind === "ok" ? "check" : kind === "load" ? "clock" : "alert") + "</span><span></span>"; status.lastChild.textContent = msg; }
       $$("input,select,textarea", form).forEach(function (f) { f.addEventListener("blur", function () { if (f.value || f.type === "checkbox") validate1(f); }); });
-      function validate1(f) { var m = ""; if (f.type === "email" && f.value && !EMAIL.test(f.value)) m = "Please enter a valid email address."; setErr(f, m); }
+      $$("input,select,textarea", form).forEach(function (f) { f.addEventListener("input", function () { var w = f.closest(".field"); if (w && w.classList.contains("has-err")) validate1(f, true); }); });
+      function validate1(f, live) { var m = ""; if (f.type === "email" && f.value && !EMAIL.test(f.value)) m = "Please enter a valid email address."; else if (f.pattern && f.value && !new RegExp("^(?:" + f.pattern + ")$").test(f.value)) m = "Use 4–24 letters, numbers, dots or underscores."; else if (live && f.required && !String(f.value).trim()) m = "This field is required."; setErr(f, m); }
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         if (form.dataset.type === "__none") return;

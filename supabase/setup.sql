@@ -35,19 +35,20 @@ create table if not exists public.submissions (
   id           uuid primary key default gen_random_uuid(),
   created_at   timestamptz not null default now(),
   form_type    text not null check (form_type in
-                 ('contact_request','assistance_request','human_support','branch_inquiry','investment_inquiry')),
+                 ('contact_request','assistance_request','human_support','branch_inquiry','investment_inquiry','eligibility')),
   country      text check (country is null or char_length(country) = 2),
   name         text check (char_length(name)  <= 200),
   email        text check (char_length(email) <= 254),
   data         jsonb not null default '{}'::jsonb check (pg_column_size(data)    < 12000),
   context      jsonb not null default '{}'::jsonb check (pg_column_size(context) < 4000),
-  status       text not null default 'new' check (status in ('new','in_progress','resolved','spam')),
+  status       text not null default 'new' check (status in ('new','in_progress','approved','more_info','declined','resolved','spam')),
   admin_notes  text check (char_length(admin_notes) <= 5000),
   user_id      uuid references auth.users(id) on delete set null default auth.uid(),
   ip_hash      text
 );
 create index if not exists submissions_created_idx on public.submissions (created_at desc);
 create index if not exists submissions_type_idx    on public.submissions (form_type, status);
+create unique index if not exists submissions_username_uq on public.submissions (lower(data->>'username')) where form_type = 'eligibility';
 create index if not exists submissions_iphash_idx  on public.submissions (ip_hash, created_at);
 
 create table if not exists public.site_events (

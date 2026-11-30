@@ -26,7 +26,7 @@ window.LUS_MODULES = function (LUS) {
     var onInv = /investments\.html$/.test(location.pathname) || document.body.dataset.page === "investments";
     el.innerHTML = C.portfolios.map(function (p) {
       var learn = onInv ? '<button type="button" class="btn btn-outline btn-sm" data-open="' + p.id + '">Learn More</button>' : '<a class="btn btn-outline btn-sm" href="investments.html?p=' + p.id + '#' + p.id + '" data-track="portfolio_learn_more">Learn More</a>';
-      var explore = onInv ? '<button type="button" class="btn btn-gold btn-sm" data-explore="' + p.id + '">Explore This Portfolio</button>' : '<a class="btn btn-gold btn-sm" href="investments.html?p=' + p.id + '&explore=1#' + p.id + '" data-track="portfolio_explore">Explore This Portfolio</a>';
+      var explore = onInv ? '<button type="button" class="btn btn-gold btn-sm" data-explore="' + p.id + '">Choose This Portfolio</button>' : '<a class="btn btn-gold btn-sm" href="get-started.html?p=' + p.id + '" data-track="portfolio_explore">Choose This Portfolio</a>';
       return '<article class="card pf-card reveal"><div class="pf-top"><span class="pf-ic">' + icon(p.icon) + '</span><h3>' + esc(p.name) + "</h3>" + risk(p) + '</div><div class="pf-img" style="background-image:url(' + p.image + ')" role="img" aria-label="' + esc(p.name) + '"></div><div class="pf-body">' + "<p>" + esc(p.purpose) + '</p><dl class="mini"><div><dt>Objective</dt><dd>' + esc(p.objective) + "</dd></div><div><dt>Minimum</dt><dd>" + money(p.minUsd) + '</dd></div><div><dt>Horizon</dt><dd>' + esc(p.horizon) + '</dd></div></dl><div class="btn-row">' + learn + explore + "</div></div></article>";
     }).join("");
   }
@@ -41,7 +41,7 @@ window.LUS_MODULES = function (LUS) {
         "<tr><th>Minimum investment</th><td>" + money(p.minUsd) + "</td></tr><tr><th>Management fee</th><td>" + p.mgmtFeePct.toFixed(2) + "% per year</td></tr><tr><th>Other fees</th><td>" + esc(p.otherFees) + "</td></tr><tr><th>Withdrawal terms</th><td>" + esc(p.withdrawal) + "</td></tr><tr><th>Liquidity</th><td>" + esc(p.liquidity) + "</td></tr></tbody></table></div></div>" +
         "<h4>Investment restrictions &amp; eligibility</h4><ul class=\"checks\">" + p.restrictions.map(function (r) { return "<li>" + icon("check", "ic-sm") + esc(r) + "</li>"; }).join("") + "</ul>" +
         '<div class="note warn">' + icon("alert", "ic-sm") + "<p>" + esc(C.messages.riskShort) + "</p></div>" +
-        '<div class="btn-row"><button type="button" class="btn btn-gold" data-explore="' + p.id + '">Request information about this portfolio</button><a class="btn btn-outline" href="legal.html#risk">Read the risk disclosure</a></div></div></section>';
+        '<div class="btn-row"><button type="button" class="btn btn-gold" data-explore="' + p.id + '">Choose this portfolio</button><a class="btn btn-outline" href="legal.html#risk">Read the risk disclosure</a></div></div></section>';
     }).join("");
     function toggle(sec, open) {
       var head = $(".pf-head", sec), panel = $(".pf-panel", sec); var o = open == null ? head.getAttribute("aria-expanded") !== "true" : open;
@@ -51,12 +51,13 @@ window.LUS_MODULES = function (LUS) {
     el.addEventListener("click", function (e) { var h = e.target.closest(".pf-head"); if (h) toggle(h.closest(".pf-detail")); });
     document.addEventListener("click", function (e) {
       var o = e.target.closest("[data-open]"); if (o) { var s = document.getElementById(o.dataset.open); toggle(s, true); s.scrollIntoView({ behavior: "smooth", block: "start" }); }
-      var x = e.target.closest("[data-explore]"); if (x) { var sel = $("[data-portfolio-select]"); if (sel) sel.value = x.dataset.explore; LUS.track("cta_inquiry_click", { portfolio: x.dataset.explore }); var f = document.getElementById("inquiry"); if (f) f.scrollIntoView({ behavior: "smooth" }); }
+      var x = e.target.closest("[data-explore]"); if (x) { LUS.track("cta_inquiry_click", { portfolio: x.dataset.explore }); location.href = "get-started.html?p=" + encodeURIComponent(x.dataset.explore); }
     });
     var want = qs("p") || (location.hash && pf(location.hash.slice(1)) ? location.hash.slice(1) : null);
     if (want && pf(want)) { var sec = document.getElementById(want); toggle(sec, true); setTimeout(function () { sec.scrollIntoView(); }, 80); if (qs("explore")) { var sel2 = $("[data-portfolio-select]"); if (sel2) sel2.value = want; } }
   }
   $$("[data-portfolio-select]").forEach(function (s) { s.innerHTML = '<option value="">Select a portfolio (optional)</option>' + C.portfolios.map(function (p) { return '<option value="' + p.id + '">' + esc(p.short) + "</option>"; }).join("") + '<option value="not_sure">Not sure yet</option>'; });
+  (function () { var w = qs("p"), s = $("[data-portfolio-select]"); if (w && s && s.querySelector('option[value="' + w.replace(/[^a-z-]/g, "") + '"]')) s.value = w.replace(/[^a-z-]/g, ""); })();
   $$("[data-portfolio-cards]").forEach(cards);
   $$("[data-portfolio-details]").forEach(details);
 
@@ -80,27 +81,47 @@ window.LUS_MODULES = function (LUS) {
     el.innerHTML = C.faq.slice(0, lim).map(function (f) { return '<details class="faq-i"><summary>' + esc(f.q) + icon("down", "chev") + "</summary><div class=\"faq-a\"><p>" + tokens(esc(f.a)) + "</p></div></details>"; }).join("");
   });
 
-  /* ---------- assistant ---------- */
-  $$("[data-assistant]").forEach(function (el) {
-    el.innerHTML = '<div class="asst-head"><span class="asst-av">' + icon("compass") + '</span><div><b>Lusitânia FAQ Assistant</b><small>Automated assistant using predefined answers. Not a live person and not an AI model.</small></div></div>' +
-      '<div class="asst-log" role="log" aria-live="polite" aria-label="Conversation"></div><div class="asst-chips" aria-label="Suggested questions"></div>' +
-      '<form class="asst-in" autocomplete="off"><label class="sr" for="asst-q">Type a question</label><input id="asst-q" type="text" maxlength="120" placeholder="Or type a question, e.g. “fees”"><button class="btn btn-gold btn-sm" type="submit" aria-label="Ask">' + icon("send", "ic-sm") + "</button></form>";
+  /* ---------- assistant: floating popup (fades in/out on every page load) ---------- */
+  function mountAssistant(el) {
+    el.innerHTML = '<div class="asst-log" role="log" aria-live="polite" aria-label="Conversation"></div><div class="asst-chips" aria-label="Suggested questions"></div>' +
+      '<form class="asst-in" autocomplete="off"><label class="sr" for="asst-q">Type a question</label><input id="asst-q" type="text" maxlength="120" placeholder="Type a question, e.g. fees"><button class="btn btn-gold btn-sm" type="submit" aria-label="Ask">' + icon("send", "ic-sm") + "</button></form>";
     var log = $(".asst-log", el), chips = $(".asst-chips", el), inp = $("input", el);
     function add(who, html) { var d = document.createElement("div"); d.className = "msg " + who; d.innerHTML = html; log.appendChild(d); LUS.applyMoney(d); log.scrollTop = log.scrollHeight; }
     function answer(f) {
-      add("bot", "<p>" + tokens(esc(f.a)) + '</p><p class="more">Need more help? <a href="support.html#human">Speak to a support representative</a>.</p>');
+      add("bot", "<p>" + tokens(esc(f.a)) + '</p><p class="more">More help? <a href="support.html#human">Message our team</a>.</p>');
       LUS.track("assistant_question", { id: f.id });
     }
     function ask(q) {
       var t = q.toLowerCase().replace(/[^a-z0-9 ]/g, " "), best = null, bs = 0;
       C.faq.forEach(function (f) { var s = 0; f.keywords.forEach(function (k) { if (t.indexOf(k) > -1) s += k.length > 3 ? 2 : 1; }); if (f.q.toLowerCase() === q.toLowerCase()) s += 10; if (s > bs) { bs = s; best = f; } });
       add("me", "<p>" + esc(q) + "</p>");
-      if (best) answer(best); else add("bot", '<p>I don’t have a predefined answer for that. Please pick one of the suggested questions, or <a href="support.html#human">send a request to a support representative</a>.</p>');
+      if (best) answer(best); else add("bot", '<p>I don’t have an answer for that. Try a suggested question or <a href="support.html#human">message our team</a>.</p>');
     }
-    add("bot", "<p>Hello. I can answer common questions using the information on this website. Choose a question below. I don’t collect personal details here.</p>");
+    add("bot", "<p>Hi! I’m an automated assistant with ready-made answers. Pick a question below.</p>");
     C.faq.forEach(function (f) { var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = f.q; b.addEventListener("click", function () { ask(f.q); }); chips.appendChild(b); });
     $("form", el).addEventListener("submit", function (e) { e.preventDefault(); var v = inp.value.trim(); if (v) { ask(v); inp.value = ""; } });
-  });
+  }
+  (function popup() {
+    if (document.body.classList.contains("admin") || document.body.dataset.page === "admin") return;
+    var root = document.createElement("div"); root.className = "asst-pop";
+    root.innerHTML = '<div class="asst-bubble" role="status"><b>Lusitânia FAQ Assistant</b><span>Questions? Tap the chat button.</span></div>' +
+      '<div class="asst-panel" role="dialog" aria-label="Lusitânia FAQ Assistant" hidden><div class="asst-head"><span class="asst-av">' + icon("compass") + '</span><div><b>Lusitânia FAQ Assistant</b><small>Automated · predefined answers</small></div><button type="button" class="asst-x" aria-label="Close assistant">' + icon("x") + '</button></div><div class="asst-body"></div></div>' +
+      '<button type="button" class="asst-fab" aria-label="Open FAQ assistant" aria-expanded="false">' + icon("chat") + "</button>";
+    document.body.appendChild(root);
+    var bub = $(".asst-bubble", root), panel = $(".asst-panel", root), fab = $(".asst-fab", root), mounted = false, opened = false, t1, t2, t3;
+    function hideBubble() { bub.classList.remove("show"); }
+    function open() {
+      opened = true; clearTimeout(t1); clearTimeout(t2); hideBubble();
+      if (!mounted) { mountAssistant($(".asst-body", root)); mounted = true; }
+      panel.hidden = false; requestAnimationFrame(function () { panel.classList.add("show"); }); fab.setAttribute("aria-expanded", "true");
+    }
+    function close() { panel.classList.remove("show"); fab.setAttribute("aria-expanded", "false"); clearTimeout(t3); t3 = setTimeout(function () { panel.hidden = true; }, 260); }
+    fab.addEventListener("click", function () { if (panel.classList.contains("show")) close(); else open(); });
+    $(".asst-x", root).addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("show")) close(); });
+    t1 = setTimeout(function () { if (!opened) bub.classList.add("show"); }, 1200);   // fades in on each page load
+    t2 = setTimeout(hideBubble, 7000);                                                   // fades out by itself
+  })();
 
   /* ---------- calculator ---------- */
   LUS.calcProject = function (o) {
@@ -129,7 +150,7 @@ window.LUS_MODULES = function (LUS) {
       '<div class="stack full-only"><div class="stack-bar" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div><ul class="legend inline"><li><i class="s1"></i>Starting savings <b data-o="p1"></b></li><li><i class="s2"></i>Your contributions <b data-o="p2"></b></li><li><i class="s3"></i>Illustrative growth <b data-o="p3"></b></li></ul></div>' +
       '<div class="chart-wrap full-only"><div class="chart" data-o="chart"></div><div class="tip" hidden></div><ul class="legend inline"><li><i class="l1"></i>Projected balance</li><li><i class="l2"></i>Savings + contributions</li><li class="tgt-l"><i class="l3"></i>Target</li></ul></div>' +
       '<p class="disclaimer">' + icon("info", "ic-sm") + " " + esc(C.messages.calcDisclaimer) + " Assumes monthly compounding and a constant growth rate; ignores fees, taxes and inflation.</p>" +
-      (compact ? "" : '<div class="save-plan"><button type="button" class="btn btn-outline btn-sm" data-save-plan>Save this plan</button><span class="small" data-save-status role="status"></span></div>') + (compact ? '<a class="btn btn-gold" href="planning.html#calculator" data-track="cta_open_planner">Open the full planner ' + icon("arrow", "ic-sm") + "</a>" : "") + "</div></div>";
+      (compact ? '<a class="btn btn-gold" href="planning.html#calculator" data-track="cta_open_planner">Open the full planner ' + icon("arrow", "ic-sm") + "</a>" : "") + "</div></div>";
     var f = $("form", root), out = function (k) { return $('[data-o="' + k + '"]', root); };
     function seed() {
       var r = function (u) { return Math.round(LUS.convert(u)); };
@@ -194,20 +215,6 @@ window.LUS_MODULES = function (LUS) {
       prevCur = S.currency; render();
     });
     seed(); render();
-    var saveBtn = $("[data-save-plan]", root), saveSt = $("[data-save-status]", root);
-    if (saveBtn) saveBtn.addEventListener("click", function () {
-      function say(h) { saveSt.innerHTML = h; }
-      if (!last) { say("Please correct the highlighted inputs first."); return; }
-      if (!LUS.sb.enabled) { say("Saving is temporarily unavailable."); return; }
-      var u = LUS.sb.session(); if (!u || !u.user) { say('Please <a href="account.html#login">log in</a> or <a href="account.html#register">create a free account</a> to save plans.'); return; }
-      var d = new Date(), nm = ("Plan " + d.toISOString().slice(0, 10) + " (age " + last.inputs.age + "–" + last.inputs.retire + ")").slice(0, 80);
-      var o = last.inputs, p = last.result;
-      saveBtn.disabled = true; say("Saving…");
-      LUS.sb.rest("POST", "saved_plans", { prefer: "return=minimal", body: { name: nm, currency: S.currency, inputs: o, result: { final: Math.round(p.final), contributions: Math.round(p.contributions), growth: Math.round(p.growth), years: p.years } } })
-        .then(function () { say('Saved. <a href="account.html">View your saved plans</a>.'); LUS.track("plan_saved"); })
-        .catch(function () { say("We could not save this plan. Please try again."); })
-        .then(function () { saveBtn.disabled = false; });
-    });
     try {
       var lp = JSON.parse(sessionStorage.getItem("lus_load_plan") || "null");
       if (lp && lp.inputs) {

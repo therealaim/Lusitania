@@ -6,8 +6,8 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function status(box, kind, msg) { box.className = "form-status show " + kind; box.textContent = msg; }
-  var TYPES = { contact_request: "Contact request", assistance_request: "Assistance request", human_support: "Support request", branch_inquiry: "Location request", investment_inquiry: "Investment inquiry" };
-  var STAT = ["new", "in_progress", "resolved", "spam"];
+  var TYPES = { contact_request: "Contact request", assistance_request: "Assistance request", human_support: "Support request", eligibility: "Eligibility (Get Started)", branch_inquiry: "Location request", investment_inquiry: "Investment inquiry" };
+  var STAT = ["new", "in_progress", "approved", "more_info", "declined", "resolved", "spam"];
   function when(t) { try { return new Date(t).toLocaleString(); } catch (e) { return t; } }
   function safeQ(q) { return String(q || "").replace(/[^A-Za-z0-9@._ \-]/g, "").slice(0, 60); }
 
@@ -106,6 +106,34 @@
     var d = $("#d-data"); d.textContent = ""; kv(d, r.data); var c = $("#d-ctx"); c.textContent = ""; kv(c, { page: r.context && r.context.page, display_currency: r.context && r.context.display_currency, source: r.context && r.context.attribution });
     $("#d-status").value = r.status; $("#d-notes").value = r.admin_notes || ""; var m = $("#d-mail");
     if (r.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { m.hidden = false; m.href = "mailto:" + encodeURIComponent(r.email).replace("%40", "@") + "?subject=" + encodeURIComponent("Re: your Lusitânia request"); } else m.hidden = true;
+
+    /* ---- eligibility review: approve / more info / decline ---- */
+    var elig = $("#d-elig"), cred = $("#d-cred"); cred.hidden = true; cred.textContent = "";
+    var isEl = r.form_type === "eligibility" && r.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email); elig.hidden = !isEl;
+    function setStatus(s, note) {
+      var st = $("#d-st"); status(st, "load", "Saving…");
+      var notes = ($("#d-notes").value ? $("#d-notes").value + "\n" : "") + note;
+      return sb.rest("PATCH", "submissions?id=eq." + r.id, { prefer: "return=minimal", body: { status: s, admin_notes: notes.slice(0, 5000) } })
+        .then(function () { $("#d-status").value = s; $("#d-notes").value = notes; status(st, "ok", "Saved."); loadSubs(); loadOverview(); })
+        .catch(function (e) { guard(e); status(st, "err", "Could not save."); throw e; });
+    }
+    function tempPass() { var cs = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", a = new Uint32Array(12), o = ""; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) o += cs[a[i] % cs.length]; return o + "#7"; }
+    function mail(subject, body) { location.href = "mailto:" + r.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body); }
+    var first = (r.name || "there").split(" ")[0], uname = (r.data && r.data.username) || "";
+    $("#d-approve").onclick = function () {
+      if (!confirm("Approve this applicant and prepare the email with a temporary password?")) return;
+      var pw = tempPass();
+      setStatus("approved", "Approved " + new Date().toISOString().slice(0, 10) + ". Login email prepared (temporary password not stored).").then(function () {
+        cred.hidden = false; cred.textContent = "Temporary password (shown once, not stored): "; var code = el("span", "tmp-pass", pw); cred.appendChild(code);
+        mail("Your Lusitânia application is approved", "Hello " + first + ",\n\nGood news: your Lusitânia application has been approved.\n\nUsername: " + uname + "\nTemporary password: " + pw + "\n\nPlease change the temporary password the first time you sign in. We will never ask you for your password by email.\n\nWarm regards,\nLusitânia");
+      }).catch(function () {});
+    };
+    $("#d-moreinfo").onclick = function () {
+      setStatus("more_info", "Asked for more information " + new Date().toISOString().slice(0, 10) + ".").then(function () {
+        mail("More information needed for your Lusitânia application", "Hello " + first + ",\n\nThank you for applying to Lusitânia. To complete your eligibility review we need a little more information:\n\n- \n\nPlease reply to this email. Do not send passwords, bank details or identity documents.\n\nWarm regards,\nLusitânia");
+      }).catch(function () {});
+    };
+    $("#d-decline").onclick = function () { if (confirm("Mark this application as declined?")) setStatus("declined", "Declined " + new Date().toISOString().slice(0, 10) + ".").catch(function () {}); };
     $("#d-save").onclick = function () { var st = $("#d-st"); status(st, "load", "Saving…");
       sb.rest("PATCH", "submissions?id=eq." + r.id, { prefer: "return=minimal", body: { status: $("#d-status").value, admin_notes: $("#d-notes").value.slice(0, 5000) || null } }).then(function () { status(st, "ok", "Saved."); loadSubs(); loadOverview(); }).catch(function (e) { guard(e); status(st, "err", "Could not save."); }); };
     $("#d-del").onclick = function () { if (!confirm("Permanently delete this submission?")) return; sb.rest("DELETE", "submissions?id=eq." + r.id, { prefer: "return=minimal" }).then(function () { dlg.close(); loadSubs(); loadOverview(); }).catch(function (e) { guard(e); status($("#d-st"), "err", "Could not delete."); }); };

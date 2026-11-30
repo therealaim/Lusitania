@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Started — Check Your Eligibility — Lusitânia</title>
+<meta name="description" content="Check your eligibility for Lusitânia in two minutes. No documents or payment needed.">
+<meta name="theme-color" content="#0F3D2E">
+<meta property="og:title" content="Get Started — Check Your Eligibility — Lusitânia"><meta property="og:description" content="Check your eligibility for Lusitânia in two minutes."><meta property="og:type" content="website"><meta property="og:image" content="assets/img/social-share.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/config.js"></script><script src="assets/js/modules.js"></script><script src="assets/js/app.js" defer></script>
+</head>
+<body data-page="get-started">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<noscript><div style="background:#FFF1C9;padding:14px;text-align:center">This website needs JavaScript for navigation, the calculator and forms. Please enable JavaScript.</div></noscript>
+<main id="main">
+<section class="phead"><div class="container"><span class="eyebrow"><span data-icon="user"></span>Get Started</span><h1>Check your eligibility</h1><p>Two minutes. No documents, no payment. We review and reply by email.</p></div></section>
+<section class="section"><div class="container split" style="align-items:start">
+ <div class="reveal">
+  <div class="steps steps1">
+   <div class="step"><span class="ic" data-icon="user"></span><h3>1. Apply</h3><p>Fill in the short form. Choose your username.</p></div>
+   <div class="step"><span class="ic" data-icon="shield"></span><h3>2. We review</h3><p>Approved, or we ask for more information.</p></div>
+   <div class="step"><span class="ic" data-icon="mail"></span><h3>3. Email</h3><p>Approved applicants receive their username and a temporary password.</p></div>
+  </div>
+  <div class="note" style="margin-top:28px"><span data-icon="lock"></span><p>Never enter a password, bank details or ID documents here.</p></div>
+ </div>
+ <form class="form-card reveal" id="gs-form" data-form="eligibility" novalidate aria-label="Eligibility form">
+  <input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="field"><label for="gs-name">Full name</label><input id="gs-name" name="full_name" type="text" required maxlength="100" autocomplete="name"></div>
+  <div class="field"><label for="gs-user">Username</label><input id="gs-user" name="username" type="text" required minlength="4" maxlength="24" pattern="[A-Za-z0-9_.]{4,24}" autocomplete="username" autocapitalize="none" spellcheck="false"><small class="hint">4–24 letters, numbers, dots or underscores.</small></div>
+  <div class="field"><label for="gs-email">Email address</label><input id="gs-email" name="email" type="email" required maxlength="120" autocomplete="email"><small class="hint">Your approval email goes here.</small></div>
+  <div class="form-grid"><div class="field"><label for="gs-country">Country of residence</label><select id="gs-country" name="country" data-country-select required></select></div>
+  <div class="field"><label for="gs-age">Age range</label><select id="gs-age" name="age_range" required><option value="">Select</option><option>Under 40</option><option>40–49</option><option>50–59</option><option>60–69</option><option>70 or older</option></select></div></div>
+  <div class="form-grid"><div class="field"><label for="gs-stage">Retirement stage</label><select id="gs-stage" name="retirement_stage" required><option value="">Select</option><option>10+ years away</option><option>5–10 years away</option><option>Within 5 years</option><option>Already retired</option></select></div>
+  <div class="field"><label for="gs-amt">Planned starting amount (USD)</label><select id="gs-amt" name="starting_amount" required><option value="">Select</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$25,000</option><option>$25,000–$100,000</option><option>Over $100,000</option></select></div></div>
+  <div class="field"><label for="gs-pf">Portfolio of interest</label><select id="gs-pf" name="portfolio" data-portfolio-select></select></div>
+  <div class="field"><label for="gs-msg">Anything we should know? <small>(optional)</small></label><textarea id="gs-msg" name="message" maxlength="800"></textarea></div>
+  <label class="check"><input type="checkbox" id="gs-ok" name="consent" required><span>I confirm the details are correct and agree to the <a href="legal.html#terms" target="_blank">Terms</a> and <a href="legal.html#privacy" target="_blank">Privacy Policy</a>.</span></label>
+  <button class="btn btn-gold btn-block" type="submit">Check my eligibility</button><div class="form-status" role="status" aria-live="polite"></div>
+ </form>
+</div></section>
+</main>
+<div id="site-footer"></div>
+</body>
+</html>
