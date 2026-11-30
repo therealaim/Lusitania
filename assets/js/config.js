@@ -93,7 +93,7 @@ window.LUSITANIA_CONFIG = {
   portfolios: [
     {
       id: "secure-income", name: "LUSITÂNIA SECURE INCOME", short: "Secure Income",
-      icon: "shield", image: "assets/img/portfolio-secure-income.svg",
+      icon: "shield", image: "assets/img/portfolio-secure-income.jpg",
       risk: "Low to moderate", riskLevel: 2,
       riskNote: "Depends on the actual underlying investments.",
       purpose: "A retirement-focused approach prioritizing income generation and capital preservation objectives.",
@@ -109,7 +109,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "balanced", name: "LUSITÂNIA BALANCED", short: "Balanced",
-      icon: "scale", image: "assets/img/portfolio-balanced.svg",
+      icon: "scale", image: "assets/img/portfolio-balanced.jpg",
       risk: "Moderate", riskLevel: 3, riskNote: "Subject to the underlying investments.",
       purpose: "A balanced strategy designed to combine income and long-term growth objectives.",
       objective: "Aims to blend steady income with measured growth by spreading capital across several asset classes.",
@@ -124,7 +124,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "retirement-growth", name: "LUSITÂNIA RETIREMENT GROWTH", short: "Retirement Growth",
-      icon: "trending", image: "assets/img/portfolio-retirement-growth.svg",
+      icon: "trending", image: "assets/img/portfolio-retirement-growth.jpg",
       risk: "Moderate to high", riskLevel: 4, riskNote: "Depends on the actual allocation.",
       purpose: "Longer-term investment growth for people preparing for retirement.",
       objective: "Aims for long-term capital growth during the years before retirement, accepting meaningful short-term fluctuations.",
@@ -139,7 +139,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "wealth-builder", name: "LUSITÂNIA WEALTH BUILDER", short: "Wealth Builder",
-      icon: "leaf", image: "assets/img/portfolio-wealth-builder.svg",
+      icon: "leaf", image: "assets/img/portfolio-wealth-builder.jpg",
       risk: "High", riskLevel: 5, riskNote: "Expect greater volatility and the possibility of significant loss.",
       purpose: "A long-term wealth-building investment strategy.",
       objective: "Aims for long-term growth of capital and is intended for investors willing to accept greater volatility.",
@@ -154,7 +154,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "flexible-income", name: "LUSITÂNIA FLEXIBLE INCOME", short: "Flexible Income",
-      icon: "coins", image: "assets/img/portfolio-flexible-income.svg",
+      icon: "coins", image: "assets/img/portfolio-flexible-income.jpg",
       risk: "Moderate", riskLevel: 3, riskNote: "Subject to the underlying investments.",
       purpose: "An income-oriented approach with flexibility around retirement financial objectives.",
       objective: "Aims to provide income with flexibility, so retirees can adjust to changing needs, subject to market conditions and terms.",
