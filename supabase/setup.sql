@@ -4,8 +4,7 @@
 -- Safe to re-run: every statement is idempotent.
 --
 -- Creates: customer profiles, form submissions, site events, saved plans,
--- admin role, row-level security, spam rate-limiting, admin statistics,
--- and the admin user  info.lusitania@proton.me .
+-- admin role, row-level security, spam rate-limiting, and admin statistics.
 --
 -- AFTER RUNNING:  1) log in at /admin.html and change the admin password
 --                 2) follow the Auth settings in README.md (Site URL, redirects, email confirmation)
@@ -214,31 +213,7 @@ create policy "own plans delete" on public.saved_plans for delete to authenticat
 drop policy if exists "see own admin row" on public.admins;
 create policy "see own admin row" on public.admins for select to authenticated using (user_id = auth.uid());
 
--- ---------------------------------------------------------------- admin user
--- Creates the admin login (confirmed, ready to use) and grants the admin role by USER ID,
--- so nobody can become admin by merely registering that email address.
-do $$
-declare
-  uid uuid;
-  adm_email text := 'info.lusitania@proton.me';
-  adm_pass  text := 'Aim8653!@';
-begin
-  select id into uid from auth.users where lower(email) = lower(adm_email);
-  if uid is null then
-    uid := gen_random_uuid();
-    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-                            confirmation_token, email_change, email_change_token_new, recovery_token)
-    values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', adm_email,
-            extensions.crypt(adm_pass, extensions.gen_salt('bf')), now(),
-            '{"provider":"email","providers":["email"]}'::jsonb,
-            '{"first_name":"Lusitânia","last_name":"Admin"}'::jsonb, now(), now(), '', '', '', '');
-    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-    values (gen_random_uuid(), uid, uid::text,
-            jsonb_build_object('sub', uid::text, 'email', adm_email, 'email_verified', true),
-            'email', now(), now(), now());
-  end if;
-  insert into public.admins (user_id, email) values (uid, adm_email) on conflict (user_id) do nothing;
-end $$;
+-- Create the initial admin through Supabase Auth, then insert its Auth user ID
+-- and email into public.admins. Do not use SQL to create or provision passwords.
 
--- done. Verify:  select * from public.admins;
+-- done. Verify: select user_id, email from public.admins;

@@ -27,7 +27,7 @@ window.LUS_MODULES = function (LUS) {
     el.innerHTML = C.portfolios.map(function (p) {
       var learn = onInv ? '<button type="button" class="btn btn-outline btn-sm" data-open="' + p.id + '">Learn More</button>' : '<a class="btn btn-outline btn-sm" href="investments.html?p=' + p.id + '#' + p.id + '" data-track="portfolio_learn_more">Learn More</a>';
       var explore = onInv ? '<button type="button" class="btn btn-gold btn-sm" data-explore="' + p.id + '">Choose This Portfolio</button>' : '<a class="btn btn-gold btn-sm" href="get-started.html?p=' + p.id + '" data-track="portfolio_explore">Choose This Portfolio</a>';
-      return '<article class="card pf-card reveal"><div class="pf-top"><span class="pf-ic">' + icon(p.icon) + '</span><h3>' + esc(p.name) + "</h3>" + risk(p) + '</div><div class="pf-img" style="background-image:url(' + p.image + ')" role="img" aria-label="' + esc(p.name) + '"></div><div class="pf-body">' + "<p>" + esc(p.purpose) + '</p><dl class="mini"><div><dt>Objective</dt><dd>' + esc(p.objective) + "</dd></div><div><dt>Minimum</dt><dd>" + money(p.minUsd) + '</dd></div><div><dt>Horizon</dt><dd>' + esc(p.horizon) + '</dd></div></dl><div class="btn-row">' + learn + explore + "</div></div></article>";
+      return '<article class="card pf-card reveal"><div class="pf-top"><span class="pf-ic">' + icon(p.icon) + '</span><h3>' + esc(p.name) + "</h3>" + risk(p) + '</div><div class="pf-img" data-bg-image="' + esc(p.image) + '" role="img" aria-label="' + esc(p.name) + '"></div><div class="pf-body">' + "<p>" + esc(p.purpose) + '</p><dl class="mini"><div><dt>Objective</dt><dd>' + esc(p.objective) + "</dd></div><div><dt>Minimum</dt><dd>" + money(p.minUsd) + '</dd></div><div><dt>Horizon</dt><dd>' + esc(p.horizon) + '</dd></div></dl><div class="btn-row">' + learn + explore + "</div></div></article>";
     }).join("");
   }
 
@@ -35,7 +35,7 @@ window.LUS_MODULES = function (LUS) {
   function details(el) {
     el.innerHTML = C.portfolios.map(function (p) {
       return '<section class="pf-detail card" id="' + p.id + '" data-pf="' + p.id + '"><button class="pf-head" type="button" aria-expanded="false" aria-controls="pf-' + p.id + '"><span class="pf-ic">' + icon(p.icon) + "</span><span class=\"pf-t\"><b>" + esc(p.name) + "</b><small>" + esc(p.purpose) + "</small></span>" + risk(p) + icon("down", "chev") + '</button>' +
-        '<div class="pf-panel" id="pf-' + p.id + '" hidden><div class="pf-grid"><div class="pf-img big" style="background-image:url(' + p.image + ')" role="img" aria-label="Scene for ' + esc(p.short) + '"></div><div>' +
+        '<div class="pf-panel" id="pf-' + p.id + '" hidden><div class="pf-grid"><div class="pf-img big" data-bg-image="' + esc(p.image) + '" role="img" aria-label="Scene for ' + esc(p.short) + '"></div><div>' +
         "<h4>Investment objective</h4><p>" + esc(p.objective) + "</p><h4>Target investor</h4><p>" + esc(p.audience) + "</p><h4>Risk classification</h4><p>" + esc(p.risk) + ". " + esc(p.riskNote) + "</p><h4>Investment horizon</h4><p>" + esc(p.horizon) + "</p></div></div>" +
         '<div class="pf-grid pf-grid2"><div><h4>Target allocation</h4>' + donut(p) + '<p class="small">' + esc(C.allocationNote) + '</p></div><div><h4>Key terms</h4><table class="tbl"><tbody>' +
         "<tr><th>Minimum investment</th><td>" + money(p.minUsd) + "</td></tr><tr><th>Management fee</th><td>" + p.mgmtFeePct.toFixed(2) + "% per year</td></tr><tr><th>Other fees</th><td>" + esc(p.otherFees) + "</td></tr><tr><th>Withdrawal terms</th><td>" + esc(p.withdrawal) + "</td></tr><tr><th>Liquidity</th><td>" + esc(p.liquidity) + "</td></tr></tbody></table></div></div>" +
@@ -60,6 +60,37 @@ window.LUS_MODULES = function (LUS) {
   (function () { var w = qs("p"), s = $("[data-portfolio-select]"); if (w && s && s.querySelector('option[value="' + w.replace(/[^a-z-]/g, "") + '"]')) s.value = w.replace(/[^a-z-]/g, ""); })();
   $$("[data-portfolio-cards]").forEach(cards);
   $$("[data-portfolio-details]").forEach(details);
+
+  /* ---------- crypto guidance card and page ---------- */
+  $$("[data-crypto-guidance]").forEach(function (el) {
+    var T = C.crypto;
+    el.innerHTML = '<article class="card reveal"><span class="ic-wrap">' + icon("shield") + '</span><h3>' + esc(T.cardTitle) + '</h3><p>' + esc(T.cardBody) + '</p><a class="btn btn-outline btn-sm" href="crypto.html">' + esc(T.exploreLabel) + "</a></article>";
+  });
+  $$("[data-crypto-content]").forEach(function (el) {
+    var T = C.crypto;
+    document.title = T.pageTitle + " — " + C.brand.short;
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = T.pageDescription;
+    el.innerHTML = '<div class="head"><span class="eyebrow">' + esc(T.pageTitle) + '</span><h1>' + esc(T.pageTitle) + '</h1><p class="lead">' + esc(T.intro) + '</p></div>' +
+      '<div class="note warn"><span data-icon="alert"></span><p><strong>' + esc(T.highRisk) + '</strong></p></div>' +
+      '<div class="grid g2 crypto-risks">' + T.riskItems.map(function (item) { return '<article class="card"><h2>' + esc(item.title) + '</h2><p>' + esc(item.body) + '</p></article>'; }).join("") + '</div>' +
+      '<div class="crypto-art-wrap" data-crypto-art-wrap hidden><img alt="" data-crypto-art><p class="small" data-crypto-image-note></p></div>' +
+      '<section class="section crypto-form-section"><div class="container"><div class="head"><h2>' + esc(T.formTitle) + '</h2><p>' + esc(T.formIntro) + '</p></div>' +
+      '<form class="form-card" id="crypto-interest-form" novalidate><input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<div class="field"><label for="crypto-name">' + esc(T.nameLabel) + '</label><input id="crypto-name" name="name" type="text" required maxlength="100" autocomplete="name"></div>' +
+      '<div class="field"><label for="crypto-email">' + esc(T.emailLabel) + '</label><input id="crypto-email" name="email" type="email" required maxlength="254" autocomplete="email"></div>' +
+      '<div class="field"><label for="crypto-country">' + esc(T.countryLabel) + '</label><select id="crypto-country" name="country" data-crypto-country required></select></div>' +
+      '<div class="field"><label for="crypto-question">' + esc(T.questionLabel) + '</label><select id="crypto-question" name="question_interest" required><option value="">' + esc(T.questionPlaceholder) + '</option>' +
+      T.questionOptions.map(function (option) { return '<option value="' + esc(option.value) + '">' + esc(option.label) + '</option>'; }).join("") + '</select></div>' +
+      '<button class="btn btn-gold btn-block" type="submit">' + esc(T.submitLabel) + '</button><div class="form-status" role="status" aria-live="polite"></div></form></div></section>';
+    var artWrap = $("[data-crypto-art-wrap]", el);
+    fetch(T.image, { method: "HEAD", cache: "no-store" }).then(function (response) {
+      if (!response.ok) return;
+      $("[data-crypto-art]", artWrap).src = T.image;
+      $("[data-crypto-image-note]", artWrap).textContent = T.imageNote;
+      artWrap.hidden = false;
+    }).catch(function () { artWrap.hidden = true; });
+  });
 
   /* ---------- fees ---------- */
   $$("[data-fees]").forEach(function (el) {

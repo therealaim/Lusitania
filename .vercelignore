@@ -5,3 +5,7 @@ supabase
 .env
 .env.*
 node_modules
+assets/img/photos/
+assets/img/jpg-backup/
+assets/img/*.svg
+assets/img/*.jpg

@@ -49,7 +49,30 @@
       updatePassword: function (password, token) { return call("PUT", "/auth/v1/user", { body: { password: password }, token: token }); },
       getUser: function (token) { return call("GET", "/auth/v1/user", { token: token }); },
       rest: function (method, path, o) { o = o || {}; return (o.anon ? Promise.resolve(null) : ensure()).then(function () { return call(method, "/rest/v1/" + path, o); }); },
-      rpc: function (name, args) { return ensure().then(function () { return call("POST", "/rest/v1/rpc/" + name, { body: args || {} }); }); }
+      rpc: function (name, args) { return ensure().then(function () { return call("POST", "/rest/v1/rpc/" + name, { body: args || {} }); }); },
+      functionCall: function (name, body) {
+        return ensure().then(function (s) {
+          if (!s || !s.access_token) throw Object.assign(new Error("not_authenticated"), { status: 401 });
+          return fetch(url + "/functions/v1/" + encodeURIComponent(name), {
+            method: "POST",
+            headers: { apikey: key, Authorization: "Bearer " + s.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify(body || {}),
+            credentials: "omit",
+            referrerPolicy: "no-referrer"
+          }).then(function (r) {
+            return r.text().then(function (t) {
+              var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+              if (!r.ok) {
+                var err = new Error(j && (j.error || j.message) || ("HTTP " + r.status));
+                err.status = r.status;
+                err.code = j && j.code || "";
+                throw err;
+              }
+              return j;
+            });
+          });
+        });
+      }
     };
   };
 })();

@@ -5,7 +5,7 @@
 <title>Admin — Lusitânia</title><meta name="robots" content="noindex, nofollow, noarchive"><meta name="theme-color" content="#0F3D2E">
 <link rel="icon" href="assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/styles.css">
-<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/admin.js" defer></script>
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/sb.js"></script><script src="assets/js/config.js"></script><script src="assets/js/admin.js" defer></script>
 </head>
 <body class="admin">
 <main>
@@ -64,12 +64,27 @@
 <dialog id="sub-dialog" aria-labelledby="d-title"><div class="dlg">
  <div class="dlg-h"><h2 id="d-title" style="font-size:1.3rem;margin:0"></h2><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">Close</button></div>
  <h4>Submission</h4><dl id="d-data" class="kvs"></dl><h4>Context</h4><dl id="d-ctx" class="kvs"></dl>
- <div class="dlg-actions" id="d-elig" hidden><button class="btn btn-gold btn-sm" type="button" id="d-approve" title="Approve, generate a temporary password and open the email">Approve &amp; email login</button><button class="btn btn-outline btn-sm" type="button" id="d-moreinfo" title="Mark as more info needed and open an email">Ask for more info</button><button class="btn btn-ghost btn-sm" type="button" id="d-decline" style="color:#8a1f17" title="Mark as declined">Decline</button></div>
- <div class="note" id="d-cred" hidden></div>
+ <div class="dlg-actions" id="d-elig" hidden><button class="btn btn-sm btn-approve" type="button" id="d-approve">Approve</button><button class="btn btn-outline btn-sm" type="button" id="d-moreinfo" title="Mark as more info needed and open an email">Ask for more info</button><button class="btn btn-sm btn-decline" type="button" id="d-decline">Decline</button><button class="btn btn-gold btn-sm" type="button" id="d-complete-onboarding">Complete Onboarding</button></div>
  <div class="form-grid"><div class="field"><label for="d-status">Status</label><select id="d-status"><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="more_info">More info needed</option><option value="declined">Declined</option><option value="resolved">Resolved</option><option value="spam">Spam</option></select></div></div>
  <div class="field"><label for="d-notes">Internal notes</label><textarea id="d-notes" maxlength="5000"></textarea></div>
  <div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="d-save">Save</button><a class="btn btn-gold btn-sm" id="d-mail" href="#" rel="noopener">Reply by email</a><button class="btn btn-ghost btn-sm" type="button" id="d-del" style="color:#8a1f17">Delete</button></div>
  <div class="form-status" id="d-st" role="status"></div></div></dialog>
+
+ <dialog id="email-dialog" aria-labelledby="email-title"><div class="dlg email-dlg">
+  <div class="dlg-h"><h2 id="email-title" style="font-size:1.3rem;margin:0">Email preview</h2><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">Close</button></div>
+  <p class="small">This is an editable draft. Nothing is sent automatically.</p>
+  <div class="field"><label for="email-recipient">Recipient</label><input id="email-recipient" type="email" required></div>
+  <div class="field"><label for="email-subject">Subject</label><input id="email-subject" type="text" maxlength="300" required></div>
+  <div class="field"><label for="email-body">Message</label><textarea id="email-body" rows="9" maxlength="20000"></textarea></div>
+  <h3>Email appearance</h3>
+  <iframe id="email-preview" title="Styled email preview" sandbox=""></iframe>
+  <div class="dlg-actions">
+   <button class="btn btn-outline btn-sm" type="button" id="email-copy-html">Copy formatted HTML</button>
+   <button class="btn btn-outline btn-sm" type="button" id="email-copy-text">Copy text fallback</button>
+   <button class="btn btn-gold btn-sm" type="button" id="email-open-app">Open in my email app</button>
+  </div>
+  <div class="form-status" id="email-status" role="status" aria-live="polite"></div>
+ </div></dialog>
 
 <dialog id="pw-dialog" aria-label="Change password"><div class="dlg"><div class="dlg-h"><h2 style="font-size:1.3rem;margin:0">Change password</h2><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">Close</button></div>
  <form id="pw-form" novalidate><div class="field"><label for="p1">New password</label><input id="p1" name="p1" type="password" autocomplete="new-password" maxlength="72"><small class="hint">At least 12 characters, with a letter and a number.</small></div><div class="field"><label for="p2">Confirm password</label><input id="p2" name="p2" type="password" autocomplete="new-password" maxlength="72"></div><button class="btn btn-primary btn-block" type="submit">Update password</button><div class="form-status" id="pw-st" role="status"></div></form></div></dialog>

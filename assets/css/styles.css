@@ -1,7 +1,6 @@
 /* LUSITÂNIA design system — forest green, ivory, champagne gold. No frameworks. */
 :root{
-  /* IMAGE SLOTS — to use a real photo, put it in assets/img/photos/ and change the url here, e.g. url(../img/photos/hero.jpg) */
-  --img-hero:url(../img/hero.jpg);--img-lifestyle:url(../img/lifestyle.jpg);--img-travel:url(../img/travel.jpg);--img-planning:url(../img/planning.jpg);--img-about:url(../img/about.jpg);--img-global:url(../img/global.jpg);
+  /* Photo backgrounds are assigned when their sections approach the viewport. */
   --forest:#0F3D2E;--forest-deep:#0A2B20;--emerald:#1F7A5A;--gold:#C9A24B;--champagne:#E6D3A3;--ivory:#FAF6EC;--cream:#F3EDDC;--ink:#1B2A24;--muted:#55655D;--white:#fff;--line:#E4DCC6;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -99,7 +98,7 @@ small{font-size:.85em}.small{font-size:.88rem;color:var(--muted)}
 .hero p.lead{color:#DCE8E0;max-width:34em}
 .hero-img{position:relative;aspect-ratio:4/4.3;border-radius:28px 120px 28px 28px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35);border:1px solid rgba(230,211,163,.35)}
 .photo{background-size:cover;background-position:center;background-color:var(--cream)}
-.hero-img.photo{background-image:var(--img-hero)}
+.hero-img.photo{background-image:none}
 .hero-card{position:absolute;left:16px;top:16px;right:16px;max-width:300px;background:rgba(250,246,236,.95);color:var(--ink);border-radius:16px;padding:14px 16px;font-size:.88rem;line-height:1.45;box-shadow:var(--shadow)}
 .hero-card b{color:var(--forest);display:block}
 .trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:2rem;color:var(--champagne);font-size:.95rem;font-weight:600}
@@ -110,8 +109,7 @@ small{font-size:.85em}.small{font-size:.88rem;color:var(--muted)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
 @media(max-width:900px){.split{grid-template-columns:1fr}}
 .pic{border-radius:24px;overflow:hidden;aspect-ratio:5/4;box-shadow:var(--shadow);border:1px solid var(--line)}
-.pic.lifestyle{background-image:var(--img-lifestyle)}.pic.travel{background-image:var(--img-travel)}
-.pic.planning{background-image:var(--img-planning)}.pic.about{background-image:var(--img-about)}.pic.global{background-image:var(--img-global)}
+.pic.lifestyle,.pic.travel,.pic.planning,.pic.about,.pic.global{background-image:none}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 @media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.steps{grid-template-columns:1fr}}
 .step{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;counter-increment:s}
@@ -306,7 +304,15 @@ dialog{border:0;border-radius:20px;padding:0;width:min(720px,94vw);max-height:90
 @media(max-width:600px){.asst-pop{right:12px;bottom:12px}}
 @media print{.asst-pop{display:none}}
 .dlg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.tmp-pass{font-family:ui-monospace,Menlo,Consolas,monospace;background:#FFF1C9;padding:2px 8px;border-radius:6px}
+.btn-approve{background:#1F7A5A;color:#fff}.btn-approve:hover{background:#165d43;color:#fff}
+.btn-decline{background:#A83228;color:#fff}.btn-decline:hover{background:#84251e;color:#fff}
+#email-dialog{width:min(860px,94vw)}
+#email-preview{display:block;width:100%;height:min(56vh,520px);border:1px solid var(--line);border-radius:10px;background:#F2F4F3}
+.crypto-risks h2{font-size:1.45rem}
+.crypto-art-wrap{margin:28px 0;text-align:center}
+.crypto-art-wrap img{max-width:100%;height:auto}
+.crypto-form-section{padding:42px 0}
+.crypto-form-section .form-card{max-width:680px}
 .asst-bubble,.asst-bubble.show{pointer-events:none}
 .asst-pop{pointer-events:none}.asst-fab,.asst-panel.show{pointer-events:auto}
 .asst-bubble{position:absolute;right:70px;bottom:6px;width:max-content;max-width:min(210px,calc(100vw - 110px))}

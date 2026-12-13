@@ -4,7 +4,7 @@
 | Button | What it does |
 |---|---|
 | Logo | Goes to the home page |
-| Menu links | Home, Investment Opportunities, How It Works (home page steps), Retirement Planning, About Us |
+| Menu links | Home, Investment Opportunities, How It Works (home page steps), Retirement Planning, Crypto, About Us |
 | Country / currency button | Opens the A–Z country list. Choosing a country changes the display currency and converts every amount shown |
 | **Get Started** (gold) | Opens the eligibility form |
 | ☰ (mobile) | Opens the side menu (same links plus Get Started) |
@@ -24,6 +24,7 @@
 | View Portfolios | Opens the Investments page |
 | Portfolio cards → Learn more | Opens that portfolio's details |
 | Open the calculator | Opens the Planning page |
+| Crypto Guidance / Explore Crypto | Opens crypto education and the interest form |
 
 ## Investments
 | Button | What it does |
@@ -41,7 +42,12 @@
 ## Get Started
 | Button | What it does |
 |---|---|
-| **Check my eligibility** | Sends your application (name, username, email, country, age range, stage, amount, portfolio) to the admin panel. No password is collected |
+| **Check my eligibility** | Sends your application (name, username, email, country, age range, stage, amount, portfolio) to the admin panel. Approved applicants receive a secure link to set their password |
+
+## Crypto
+| Button | What it does |
+|---|---|
+| **Request guidance** | Sends name, email, country, and question interest to the `crypto_interests` table, subject to form validation and database rate/duplicate checks |
 
 ## Support / Locations
 | Button | What it does |
@@ -58,9 +64,12 @@
 | Search / filters | Filter by form type, status, name or email |
 | Export CSV | Downloads the filtered submissions (formula-safe) |
 | Row click | Opens the full application or message |
-| **Approve & email login** | Marks Approved, generates a one-time temporary password (shown once, never stored) and opens an email to the applicant with their username and the password |
-| **Ask for more info** | Marks "More info needed" and opens a draft email to the applicant |
-| Decline | Marks Declined |
+| **Approve** | Marks Approved, generates a Supabase Auth recovery link, and opens an editable email preview |
+| **Complete Onboarding** | Generates a new single-use Supabase Auth recovery link for an approved applicant and opens an editable email preview |
+| **Decline** | Marks Declined and opens an editable email preview |
+| **Ask for more info** | Marks "More info needed" and opens an editable email preview |
+| Copy formatted HTML / Copy text fallback | Copies the selected email draft; this does not send it |
+| Open in my email app | Opens a prefilled draft in the local email app; it does not automatically send or log delivery |
 | Save | Saves status and internal notes |
 | Reply by email | Opens an email to the sender |
 | Delete | Permanently deletes the submission |
