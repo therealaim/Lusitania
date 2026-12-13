@@ -66,6 +66,10 @@ window.LUS_MODULES = function (LUS) {
     var T = C.crypto;
     el.innerHTML = '<article class="card reveal"><span class="ic-wrap">' + icon("shield") + '</span><h3>' + esc(T.cardTitle) + '</h3><p>' + esc(T.cardBody) + '</p><a class="btn btn-outline btn-sm" href="crypto.html">' + esc(T.exploreLabel) + "</a></article>";
   });
+  $$("[data-loan-guidance]").forEach(function (el) {
+    var T = C.loans;
+    el.innerHTML = '<article class="card reveal"><span class="ic-wrap">' + icon("coins") + '</span><h3>' + esc(T.cardTitle) + '</h3><p>' + esc(T.cardBody) + '</p><a class="btn btn-outline btn-sm" href="loans.html">' + esc(T.exploreLabel) + "</a></article>";
+  });
   $$("[data-crypto-content]").forEach(function (el) {
     var T = C.crypto;
     document.title = T.pageTitle + " — " + C.brand.short;
@@ -74,6 +78,9 @@ window.LUS_MODULES = function (LUS) {
     el.innerHTML = '<div class="head"><span class="eyebrow">' + esc(T.pageTitle) + '</span><h1>' + esc(T.pageTitle) + '</h1><p class="lead">' + esc(T.intro) + '</p></div>' +
       '<div class="note warn"><span data-icon="alert"></span><p><strong>' + esc(T.highRisk) + '</strong></p></div>' +
       '<div class="grid g2 crypto-risks">' + T.riskItems.map(function (item) { return '<article class="card"><h2>' + esc(item.title) + '</h2><p>' + esc(item.body) + '</p></article>'; }).join("") + '</div>' +
+      '<section class="section"><div class="head"><h2>' + esc(T.investmentTitle) + '</h2><p class="lead">' + esc(T.investmentIntro) + '</p></div>' +
+      '<div class="grid g3 crypto-risks">' + T.investmentItems.map(function (item) { return '<article class="card"><h3>' + esc(item.title) + '</h3><p>' + esc(item.body) + '</p></article>'; }).join("") + '</div>' +
+      '<p class="small">' + esc(T.investmentDisclaimer) + '</p></section>' +
       '<div class="crypto-art-wrap" data-crypto-art-wrap hidden><img alt="" data-crypto-art><p class="small" data-crypto-image-note></p></div>' +
       '<section class="section crypto-form-section"><div class="container"><div class="head"><h2>' + esc(T.formTitle) + '</h2><p>' + esc(T.formIntro) + '</p></div>' +
       '<form class="form-card" id="crypto-interest-form" novalidate><input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -90,6 +97,31 @@ window.LUS_MODULES = function (LUS) {
       $("[data-crypto-image-note]", artWrap).textContent = T.imageNote;
       artWrap.hidden = false;
     }).catch(function () { artWrap.hidden = true; });
+  });
+  $$("[data-loan-content]").forEach(function (el) {
+    var T = C.loans;
+    document.title = T.pageTitle + " — " + C.brand.short;
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = T.pageDescription;
+    function options(items) {
+      return items.map(function (item) { return '<option value="' + esc(item) + '">' + esc(item) + '</option>'; }).join("");
+    }
+    el.innerHTML = '<div class="head"><span class="eyebrow">' + esc(T.pageTitle) + '</span><h1>' + esc(T.pageTitle) + '</h1><p class="lead">' + esc(T.intro) + '</p></div>' +
+      '<div class="note warn"><span data-icon="alert"></span><p>' + esc(T.notice) + '</p></div>' +
+      '<section class="section"><div class="head"><h2>' + esc(T.formTitle) + '</h2><p>' + esc(T.formIntro) + '</p></div>' +
+      '<form class="form-card" id="loan-interest-form" data-form="contact_request" novalidate>' +
+      '<input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<input type="hidden" name="inquiry_type" value="loan">' +
+      '<div class="field"><label for="loan-name">' + esc(T.nameLabel) + '</label><input id="loan-name" name="full_name" type="text" required maxlength="100" autocomplete="name"></div>' +
+      '<div class="field"><label for="loan-email">' + esc(T.emailLabel) + '</label><input id="loan-email" name="email" type="email" required maxlength="254" autocomplete="email"></div>' +
+      '<div class="field"><label for="loan-country">' + esc(T.countryLabel) + '</label><select id="loan-country" name="country" data-country-select required></select></div>' +
+      '<div class="field"><label for="loan-type">' + esc(T.loanTypeLabel) + '</label><select id="loan-type" name="loan_type" required><option value="">Select</option>' + options(T.loanTypeOptions) + '</select></div>' +
+      '<div class="field"><label for="loan-purpose">' + esc(T.purposeLabel) + '</label><select id="loan-purpose" name="loan_purpose" required><option value="">Select</option>' + options(T.purposeOptions) + '</select></div>' +
+      '<div class="field"><label for="loan-amount">' + esc(T.amountLabel) + '</label><select id="loan-amount" name="amount_range"><option value="">Select</option>' + options(T.amountOptions) + '</select></div>' +
+      '<div class="field"><label for="loan-timeline">' + esc(T.timelineLabel) + '</label><select id="loan-timeline" name="timeline" required><option value="">Select</option>' + options(T.timelineOptions) + '</select></div>' +
+      '<p class="small">' + esc(T.privacyNote) + '</p>' +
+      '<label class="check"><input type="checkbox" name="consent" required><span>' + esc(T.consentLabel) + ' <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>' +
+      '<button class="btn btn-gold btn-block" type="submit">' + esc(T.submitLabel) + '</button><div class="form-status" role="status" aria-live="polite"></div></form></section>';
   });
 
   /* ---------- fees ---------- */

@@ -15,10 +15,18 @@ Static HTML, CSS, and JavaScript site with Supabase Auth and Postgres. No fronte
 3. Create an admin user in Supabase Authentication, then insert that Auth user's UUID and email into `public.admins`. Do not put an admin password in SQL or frontend files.
 4. Set the project URL and publishable anon key in `assets/js/supabase-config.js`. Never put the service-role key in the site.
 5. In Supabase Auth, configure the site URL and redirect allowlist to include `/onboarding/index.html`. Set the recovery/email-link expiry to a short period (for example, 10 minutes); Supabase Auth consumes each recovery token once.
-6. Configure `SITE_URL` for the Edge Function, then deploy it with `supabase functions deploy admin-onboarding-link`. Supabase supplies the Auth and service-role environment values to the function.
+6. Link the Supabase CLI to the same project as `assets/js/supabase-config.js`, set the public site URL, and deploy the function:
+   ```sh
+   supabase link --project-ref gpyehpghvervstjmwbgv
+   supabase secrets set SITE_URL=https://lusitania-omega.vercel.app
+   supabase functions deploy admin-onboarding-link
+   ```
+   Supabase supplies the Auth and service-role environment values to the function. Never add the service-role key to frontend files or Vercel.
 7. Keep public sign-up disabled if that is your policy. Admins must be authenticated and present in `public.admins`; the Edge Function checks this before generating a link.
 
-`crypto_interests` accepts anonymous inserts only. Its database trigger limits repeated requests and rate; only admins can read, update, or delete those interests. `email_log` is an admin-only audit table for a future sender. It is not written by the current fallback actions.
+`crypto_interests` accepts anonymous inserts only. Its database trigger limits repeated requests and rate; only admins can read, update, or delete those interests. The Admin dashboard has a separate **Crypto interests** tab. Loan-interest forms are stored as contact requests with `data.inquiry_type = "loan"` and can be filtered as **Loan inquiries** in **Submissions**; no existing table is altered.
+
+The loans page is for general interest only. Lusitânia is not a bank or lender and does not currently offer, arrange, or approve loans. The form does not ask for identity numbers, bank details, income documents, or credit information.
 
 ## Email behavior
 Resend is not used. **Copy formatted HTML**, **Copy text fallback**, and **Open in my email app** are draft/fallback actions only; they do not prove delivery and do not write an email-log record. There is no automatic sending mechanism.

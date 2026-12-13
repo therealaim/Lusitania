@@ -4,7 +4,7 @@
 | Button | What it does |
 |---|---|
 | Logo | Goes to the home page |
-| Menu links | Home, Investment Opportunities, How It Works (home page steps), Retirement Planning, Crypto, About Us |
+| Menu links | Home, Investment Opportunities, How It Works (home page steps), Retirement Planning, Crypto, Loans, About Us |
 | Country / currency button | Opens the A–Z country list. Choosing a country changes the display currency and converts every amount shown |
 | **Get Started** (gold) | Opens the eligibility form |
 | ☰ (mobile) | Opens the side menu (same links plus Get Started) |
@@ -24,7 +24,8 @@
 | View Portfolios | Opens the Investments page |
 | Portfolio cards → Learn more | Opens that portfolio's details |
 | Open the calculator | Opens the Planning page |
-| Crypto Guidance / Explore Crypto | Opens crypto education and the interest form |
+| Crypto Investing & Guidance / Explore Crypto | Opens crypto risk education, independent-provider due diligence guidance, and the interest form |
+| Loan Options / Explore Loan Options | Opens the non-binding loan interest inquiry |
 
 ## Investments
 | Button | What it does |
@@ -49,6 +50,11 @@
 |---|---|
 | **Request guidance** | Sends name, email, country, and question interest to the `crypto_interests` table, subject to form validation and database rate/duplicate checks |
 
+## Loans
+| Button | What it does |
+|---|---|
+| **Register interest** | Sends general loan-option interest details as a contact request to the admin Submissions list. It is not a loan application, quote, or approval |
+
 ## Support / Locations
 | Button | What it does |
 |---|---|
@@ -60,8 +66,8 @@
 | Button | What it does |
 |---|---|
 | Sign in | Admin login (Supabase Auth, admin list checked) |
-| Overview / Submissions / Users / Events tabs | Switch between statistics, applications and messages, registered users, and anonymous site events |
-| Search / filters | Filter by form type, status, name or email |
+| Overview / Submissions / Crypto interests / Users / Events tabs | Switch between statistics, applications and messages, crypto guidance requests, registered users, and anonymous site events |
+| Search / filters | Filter by form type (including loan inquiries), status, name or email |
 | Export CSV | Downloads the filtered submissions (formula-safe) |
 | Row click | Opens the full application or message |
 | **Approve** | Marks Approved, generates a Supabase Auth recovery link, and opens an editable email preview |
