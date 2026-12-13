@@ -118,7 +118,9 @@ window.LUS_MODULES = function (LUS) {
       '<div class="field"><label for="loan-type">' + esc(T.loanTypeLabel) + '</label><select id="loan-type" name="loan_type" required><option value="">Select</option>' + options(T.loanTypeOptions) + '</select></div>' +
       '<div class="field"><label for="loan-purpose">' + esc(T.purposeLabel) + '</label><select id="loan-purpose" name="loan_purpose" required><option value="">Select</option>' + options(T.purposeOptions) + '</select></div>' +
       '<div class="field"><label for="loan-amount">' + esc(T.amountLabel) + '</label><select id="loan-amount" name="amount_range"><option value="">Select</option>' + options(T.amountOptions) + '</select></div>' +
+      '<div class="field"><label for="loan-term">' + esc(T.termLabel) + '</label><select id="loan-term" name="term_preference"><option value="">Select</option>' + options(T.termOptions) + '</select></div>' +
       '<div class="field"><label for="loan-timeline">' + esc(T.timelineLabel) + '</label><select id="loan-timeline" name="timeline" required><option value="">Select</option>' + options(T.timelineOptions) + '</select></div>' +
+      '<div class="field"><label for="loan-compare">' + esc(T.compareLabel) + '</label><select id="loan-compare" name="comparison_priority"><option value="">Select</option>' + options(T.compareOptions) + '</select></div>' +
       '<p class="small">' + esc(T.privacyNote) + '</p>' +
       '<label class="check"><input type="checkbox" name="consent" required><span>' + esc(T.consentLabel) + ' <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>' +
       '<button class="btn btn-gold btn-block" type="submit">' + esc(T.submitLabel) + '</button><div class="form-status" role="status" aria-live="polite"></div></form></section>';
