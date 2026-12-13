@@ -15,6 +15,7 @@ window.LUSITANIA_CONFIG = {
       "A private, retirement-focused investment organization headquartered in Ontario, Canada, designed to serve an international audience where eligibility rules permit.",
     logos: { icon: "assets/img/logo-icon.webp", full: "assets/img/logo-full.webp" }
   },
+  email: { adminAddress: "info.lusitania@proton.me" },
 
   hq: { display: "Ontario, Canada", region: "Ontario", country: "Canada" },   // no street address is shown
 
@@ -87,13 +88,65 @@ window.LUSITANIA_CONFIG = {
     riskShort: "Investing involves risk, including the possible loss of principal. Values can rise or fall, and past performance does not guarantee future results."
   },
 
+  /* ---------- Crypto education ---------- */
+  crypto: {
+    navLabel: "Crypto",
+    footerLabel: "Crypto",
+    cardTitle: "Crypto Guidance",
+    cardBody: "Understand common risks before making decisions about crypto.",
+    exploreLabel: "Explore Crypto",
+    image: "assets/img/crypto-education.webp",
+    pageTitle: "Crypto Guidance",
+    pageDescription: "Plain-language information about crypto risks and ways to protect yourself.",
+    intro: "Crypto assets can change in value quickly and may be difficult to recover if something goes wrong.",
+    highRisk: "Crypto is high risk. You could lose all the money you put into it.",
+    riskItems: [
+      { title: "Scams", body: "Scammers may promise quick profits, impersonate people you trust, or pressure you to act fast. Pause and verify independently before sharing information or money." },
+      { title: "Fake platforms", body: "A website or app can look real and still be fraudulent. Check the service through trusted, independent sources; an attractive website is not proof that it is legitimate." },
+      { title: "Wrong-address transfers", body: "Crypto transfers can be difficult or impossible to reverse. A mistake in the destination details can mean the funds do not reach the intended person." },
+      { title: "Lost access", body: "If you lose access to a wallet or account, recovery may not be possible. Never share passwords, private keys, or recovery phrases with anyone." },
+      { title: "Sharp price swings", body: "Prices can rise or fall sharply in a short time. You may not be able to sell when you want, or at the price you expect." }
+    ],
+    imageNote: "Education only. This page does not offer crypto trading or custody.",
+    formTitle: "Ask for crypto guidance",
+    formIntro: "Tell us what you would like to understand. Do not include passwords, wallet keys, recovery phrases, or payment details.",
+    nameLabel: "Name",
+    emailLabel: "Email address",
+    countryLabel: "Country",
+    countryPlaceholder: "Select your country",
+    questionLabel: "What would you like to learn about?",
+    questionPlaceholder: "Select",
+    questionOptions: [
+      { value: "scams", label: "Recognising scams" },
+      { value: "platforms", label: "Checking platforms" },
+      { value: "transfers", label: "Transfer risks" },
+      { value: "access", label: "Protecting account access" },
+      { value: "volatility", label: "Price changes and volatility" },
+      { value: "general", label: "General questions" }
+    ],
+    submitLabel: "Request guidance",
+    messages: {
+      invalid: "Please check the highlighted fields.",
+      required: "This field is required.",
+      invalidEmail: "Please enter a valid email address.",
+      tooLong: "This field is too long.",
+      tooFast: "Please take a moment to review the form before sending.",
+      spam: "We could not accept this request. Please check the form and try again.",
+      duplicate: "A similar request was submitted recently. Please wait before trying again.",
+      rateLimited: "Too many requests were submitted recently. Please try again later.",
+      unavailable: "The form is temporarily unavailable. Your request was not sent.",
+      success: "Thank you. Your request has been received.",
+      error: "We could not submit your request. Please try again later."
+    }
+  },
+
   /* ---------- Portfolios ----------
      Minimums, management fees and target allocations below are the live settings shown on the site.
      Edit them here to change what the site shows. Do not add performance claims unless legally cleared.  */
   portfolios: [
     {
       id: "secure-income", name: "LUSITÂNIA SECURE INCOME", short: "Secure Income",
-      icon: "shield", image: "assets/img/portfolio-secure-income.jpg",
+      icon: "shield", image: "assets/img/portfolio-secure-income.webp",
       risk: "Low to moderate", riskLevel: 2,
       riskNote: "Depends on the actual underlying investments.",
       purpose: "Steady income and capital preservation.",
@@ -109,7 +162,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "balanced", name: "LUSITÂNIA BALANCED", short: "Balanced",
-      icon: "scale", image: "assets/img/portfolio-balanced.jpg",
+      icon: "scale", image: "assets/img/portfolio-balanced.webp",
       risk: "Moderate", riskLevel: 3, riskNote: "Subject to the underlying investments.",
       purpose: "Income and growth in balance.",
       objective: "Blend steady income with measured growth across asset classes.",
@@ -124,7 +177,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "retirement-growth", name: "LUSITÂNIA RETIREMENT GROWTH", short: "Retirement Growth",
-      icon: "trending", image: "assets/img/portfolio-retirement-growth.jpg",
+      icon: "trending", image: "assets/img/portfolio-retirement-growth.webp",
       risk: "Moderate to high", riskLevel: 4, riskNote: "Depends on the actual allocation.",
       purpose: "Long-term growth before retirement.",
       objective: "Capital growth, accepting meaningful short-term swings.",
@@ -139,7 +192,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "wealth-builder", name: "LUSITÂNIA WEALTH BUILDER", short: "Wealth Builder",
-      icon: "leaf", image: "assets/img/portfolio-wealth-builder.jpg",
+      icon: "leaf", image: "assets/img/portfolio-wealth-builder.webp",
       risk: "High", riskLevel: 5, riskNote: "Expect greater volatility and the possibility of significant loss.",
       purpose: "Maximum long-term growth.",
       objective: "Long-term growth for investors who accept higher volatility.",
@@ -154,7 +207,7 @@ window.LUSITANIA_CONFIG = {
     },
     {
       id: "flexible-income", name: "LUSITÂNIA FLEXIBLE INCOME", short: "Flexible Income",
-      icon: "coins", image: "assets/img/portfolio-flexible-income.jpg",
+      icon: "coins", image: "assets/img/portfolio-flexible-income.webp",
       risk: "Moderate", riskLevel: 3, riskNote: "Subject to the underlying investments.",
       purpose: "Income you can adjust as needs change.",
       objective: "Flexible income that adapts to changing needs.",
@@ -196,7 +249,7 @@ window.LUSITANIA_CONFIG = {
   /* ---------- Footer / social ---------- */
   social: [],  // e.g. { name:"LinkedIn", url:"https://…" } — add ONLY real accounts; nothing is shown while empty
   footer: {
-    explore: [ ["Investment Opportunities", "investments.html"], ["Retirement Planning", "planning.html"], ["About Us", "about.html"], ["Find Lusitânia Near You", "locations.html"] ],
+    explore: [ ["Investment Opportunities", "investments.html"], ["Retirement Planning", "planning.html"], ["Crypto", "crypto.html"], ["About Us", "about.html"], ["Find Lusitânia Near You", "locations.html"] ],
     support: [ ["FAQ & Assistant", "support.html"], ["Contact Support", "support.html#human"], ["Get Started", "get-started.html"] ],
     legal:   [ ["Privacy Policy", "legal.html#privacy"], ["Cookies & Storage", "legal.html#storage"], ["Terms & Conditions", "legal.html#terms"], ["Investment Risk Disclosure", "legal.html#risk"], ["Fee Disclosure", "legal.html#fees"], ["Eligibility & Jurisdiction", "legal.html#eligibility"] ]
   },
@@ -216,7 +269,7 @@ window.LUSITANIA_CONFIG = {
     { id: "fees", q: "What fees are charged?", keywords: ["fee", "fees", "cost", "price", "pricing", "charge", "expensive", "cheap"],
       a: "No account-opening fee. Management fees start from 0.50% a year; minimums start from {{usd:1000}}. See the Investments page." },
     { id: "start", q: "How do I get started?", keywords: ["start", "begin", "sign", "signup", "register", "open", "account", "join"],
-      a: "Tap Get Started and complete the short eligibility form. We review it and email you. Approved applicants receive a username and temporary password." },
+      a: "Tap Get Started and complete the short eligibility form. We review it and email you. Approved applicants receive a secure link to set their password." },
     { id: "branch", q: "How do I find a branch near me?", keywords: ["branch", "location", "office", "near", "nearby", "local"],
       a: "Use the Locations page. Tell us your country and city and we will follow up. We only list verified locations." },
     { id: "withdraw", q: "How do withdrawals work?", keywords: ["withdraw", "withdrawal", "withdrawals", "liquidity", "access", "cash out", "redeem"],

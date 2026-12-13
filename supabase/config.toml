@@ -1,0 +1,2 @@
+[functions.admin-onboarding-link]
+verify_jwt = true

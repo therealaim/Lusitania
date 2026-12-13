@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var sb = window.LUS_SB(window.sessionStorage, "lus_admin");
+  var C = window.LUSITANIA_CONFIG;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -96,7 +97,106 @@
   $("#pg-prev").addEventListener("click", function () { if (page > 0) { page--; loadSubs(); } });
   $("#pg-next").addEventListener("click", function () { if (hasNext) { page++; loadSubs(); } });
 
-  var dlg = $("#sub-dialog");
+  var dlg = $("#sub-dialog"), emailDlg = $("#email-dialog"), emailDraft = null;
+  function htmlEscape(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function styledEmailHtml() {
+    var recipient = $("#email-recipient").value.trim();
+    var subject = $("#email-subject").value.trim();
+    var body = $("#email-body").value;
+    var url = emailDraft && emailDraft.setupUrl;
+    var paragraphs = body.split(/\n{2,}/).map(function (paragraph) {
+      var content = htmlEscape(paragraph).replace(/\n/g, "<br>");
+      if (url) content = content.replace(htmlEscape(url), '<a href="' + htmlEscape(url) + '">' + htmlEscape(url) + "</a>");
+      return "<p style=\"margin:0 0 16px;line-height:1.65\">" + content + "</p>";
+    }).join("");
+    var cta = url ? '<p style="text-align:center;margin:28px 0"><a href="' + htmlEscape(url) + '" style="display:inline-block;background:#C9A24B;color:#1B2A24;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:7px">Continue onboarding</a></p>' : "";
+    var logo = new URL(C.brand.logos.full, location.href).href;
+    return '<!doctype html><html><body style="margin:0;padding:24px;background:#F2F4F3;font-family:Arial,Helvetica,sans-serif;color:#1B2A24"><div style="max-width:620px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden"><header style="background:#0F3D2E;padding:24px;text-align:center"><img src="' + htmlEscape(logo) + '" alt="Lusitânia" width="145" style="display:block;margin:auto;max-height:70px;object-fit:contain"></header><main style="padding:30px 28px"><h1 style="font-size:22px;color:#0F3D2E;margin:0 0 22px">' + htmlEscape(subject) + "</h1>" + paragraphs + cta + '</main><footer style="background:#0F3D2E;padding:18px 24px;text-align:center;color:#fff;font-size:12px"><p style="margin:0;color:#E6D3A3">Lusitânia · General information only</p><p style="margin:7px 0 0">This draft is not sent until you choose your email app and send it.</p></footer></div></body></html>';
+  }
+  function refreshEmailPreview() {
+    $("#email-preview").srcdoc = styledEmailHtml();
+  }
+  function openEmailPreview(type, row, setupUrl) {
+    var first = (row.name || "there").trim().split(/\s+/)[0];
+    var subject, body;
+    if (type === "approved") {
+      subject = "Your Lusitânia Application is Approved";
+      body = "Hello " + first + ",\n\nYour application has been approved. This approval is not an investment or a guarantee of any outcome.\n\nApproved applicants receive a secure link to set their password.\n\nContinue onboarding using the secure, one-time link below:\n" + setupUrl + "\n\nThe link expires and can only be used once. Please use it only if you requested it.\n\nWarm regards,\nLusitânia";
+    } else if (type === "declined") {
+      subject = "Update on Your Lusitânia Application";
+      body = "Hello " + first + ",\n\nThank you for your application. After review, we are unable to proceed at this time.\n\nNo investment has been made. This update is about your application only.\n\nWarm regards,\nLusitânia";
+    } else if (type === "onboarding") {
+      subject = "Continue Your Lusitânia Onboarding";
+      body = "Hello " + first + ",\n\nContinue your Lusitânia onboarding and set your password using this secure link:\n" + setupUrl + "\n\nThe link expires and can only be used once. Do not forward it. If it has expired or you did not request it, contact the team for a new link.\n\nWarm regards,\nLusitânia";
+    } else {
+      subject = "More information needed for your Lusitânia application";
+      body = "Hello " + first + ",\n\nThank you for applying to Lusitânia. To complete your eligibility review we need a little more information:\n\n- \n\nPlease reply to this email. Do not send passwords, bank details or identity documents.\n\nWarm regards,\nLusitânia";
+    }
+    emailDraft = { type: type, setupUrl: setupUrl || "" };
+    $("#email-recipient").value = row.email || "";
+    $("#email-subject").value = subject;
+    $("#email-body").value = body;
+    $("#email-status").className = "form-status";
+    refreshEmailPreview();
+    emailDlg.showModal();
+  }
+  function emailText() {
+    return "To: " + $("#email-recipient").value.trim() + "\nSubject: " + $("#email-subject").value.trim() + "\n\n" + $("#email-body").value;
+  }
+  function copyEmailHtml() {
+    var statusBox = $("#email-status"), html = styledEmailHtml();
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) {
+      status(statusBox, "err", "Formatted HTML copying is not available in this browser.");
+      return;
+    }
+    var item = new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" }),
+      "text/plain": new Blob([emailText()], { type: "text/plain" })
+    });
+    navigator.clipboard.write([item]).then(function () {
+      status(statusBox, "ok", "Formatted email copied.");
+    }).catch(function () {
+      status(statusBox, "err", "Could not copy the formatted email.");
+    });
+  }
+  function copyEmailText() {
+    var statusBox = $("#email-status");
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      status(statusBox, "err", "Text copying is not available in this browser.");
+      return;
+    }
+    navigator.clipboard.writeText(emailText()).then(function () {
+      status(statusBox, "ok", "Text fallback copied.");
+    }).catch(function () {
+      status(statusBox, "err", "Could not copy the text fallback.");
+    });
+  }
+  $("#email-recipient").addEventListener("input", refreshEmailPreview);
+  $("#email-subject").addEventListener("input", refreshEmailPreview);
+  $("#email-body").addEventListener("input", refreshEmailPreview);
+  $("#email-copy-html").addEventListener("click", copyEmailHtml);
+  $("#email-copy-text").addEventListener("click", copyEmailText);
+  $("#email-open-app").addEventListener("click", function () {
+    var recipient = $("#email-recipient").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(recipient)) {
+      status($("#email-status"), "err", "Enter a valid recipient address.");
+      return;
+    }
+    location.href = "mailto:" + encodeURIComponent(recipient).replace("%40", "@") +
+      "?subject=" + encodeURIComponent($("#email-subject").value.trim()) +
+      "&body=" + encodeURIComponent($("#email-body").value);
+  });
+  var linkRequest = function (row) {
+    return sb.functionCall("admin-onboarding-link", { lead_id: row.id })
+      .then(function (result) {
+        if (!result || typeof result.setup_url !== "string" || !/^https:\/\//i.test(result.setup_url)) throw new Error("invalid_setup_link");
+        return result.setup_url;
+      });
+  };
   function kv(box, obj) {
     Object.keys(obj || {}).forEach(function (k) { var v = obj[k]; if (v === null || v === "" || v === undefined) return;
       var row = el("div", "kv"); row.appendChild(el("dt", "", k.replace(/_/g, " "))); row.appendChild(el("dd", "", typeof v === "object" ? JSON.stringify(v, null, 1) : String(v))); box.appendChild(row); });
@@ -107,35 +207,49 @@
     $("#d-status").value = r.status; $("#d-notes").value = r.admin_notes || ""; var m = $("#d-mail");
     if (r.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { m.hidden = false; m.href = "mailto:" + encodeURIComponent(r.email).replace("%40", "@") + "?subject=" + encodeURIComponent("Re: your Lusitânia request"); } else m.hidden = true;
 
-    /* ---- eligibility review: approve / more info / decline ---- */
-    var elig = $("#d-elig"), cred = $("#d-cred"); cred.hidden = true; cred.textContent = "";
+    /* ---- eligibility review: approve / more info / decline / onboarding ---- */
+    var elig = $("#d-elig");
     var isEl = r.form_type === "eligibility" && r.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email); elig.hidden = !isEl;
+    var leadStatus = r.status;
     function setStatus(s, note) {
       var st = $("#d-st"); status(st, "load", "Saving…");
       var notes = ($("#d-notes").value ? $("#d-notes").value + "\n" : "") + note;
       return sb.rest("PATCH", "submissions?id=eq." + r.id, { prefer: "return=minimal", body: { status: s, admin_notes: notes.slice(0, 5000) } })
-        .then(function () { $("#d-status").value = s; $("#d-notes").value = notes; status(st, "ok", "Saved."); loadSubs(); loadOverview(); })
+        .then(function () { leadStatus = s; $("#d-status").value = s; $("#d-notes").value = notes; status(st, "ok", "Saved."); loadSubs(); loadOverview(); })
         .catch(function (e) { guard(e); status(st, "err", "Could not save."); throw e; });
     }
-    function tempPass() { var cs = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", a = new Uint32Array(12), o = ""; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) o += cs[a[i] % cs.length]; return o + "#7"; }
-    function mail(subject, body) { location.href = "mailto:" + r.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body); }
-    var first = (r.name || "there").split(" ")[0], uname = (r.data && r.data.username) || "";
     $("#d-approve").onclick = function () {
-      if (!confirm("Approve this applicant and prepare the email with a temporary password?")) return;
-      var pw = tempPass();
-      setStatus("approved", "Approved " + new Date().toISOString().slice(0, 10) + ". Login email prepared (temporary password not stored).").then(function () {
-        cred.hidden = false; cred.textContent = "Temporary password (shown once, not stored): "; var code = el("span", "tmp-pass", pw); cred.appendChild(code);
-        mail("Your Lusitânia application is approved", "Hello " + first + ",\n\nGood news: your Lusitânia application has been approved.\n\nUsername: " + uname + "\nTemporary password: " + pw + "\n\nPlease change the temporary password the first time you sign in. We will never ask you for your password by email.\n\nWarm regards,\nLusitânia");
-      }).catch(function () {});
+      if (!confirm("Approve this applicant and create a secure, one-time password setup link?")) return;
+      var approval = leadStatus === "approved" ? Promise.resolve() : setStatus("approved", "Approved " + new Date().toISOString().slice(0, 10) + ".");
+      approval.then(function () { return linkRequest(r); })
+        .then(function (url) { openEmailPreview("approved", r, url); })
+        .catch(function () { status($("#d-st"), "err", "The application status was saved, but the secure setup link could not be created. Check the Edge Function and Auth configuration."); });
     };
     $("#d-moreinfo").onclick = function () {
-      setStatus("more_info", "Asked for more information " + new Date().toISOString().slice(0, 10) + ".").then(function () {
-        mail("More information needed for your Lusitânia application", "Hello " + first + ",\n\nThank you for applying to Lusitânia. To complete your eligibility review we need a little more information:\n\n- \n\nPlease reply to this email. Do not send passwords, bank details or identity documents.\n\nWarm regards,\nLusitânia");
-      }).catch(function () {});
+      setStatus("more_info", "Asked for more information " + new Date().toISOString().slice(0, 10) + ".")
+        .then(function () { openEmailPreview("more_info", r, ""); }).catch(function () {});
     };
-    $("#d-decline").onclick = function () { if (confirm("Mark this application as declined?")) setStatus("declined", "Declined " + new Date().toISOString().slice(0, 10) + ".").catch(function () {}); };
+    $("#d-decline").onclick = function () {
+      if (confirm("Mark this application as declined?")) {
+        setStatus("declined", "Declined " + new Date().toISOString().slice(0, 10) + ".")
+          .then(function () { openEmailPreview("declined", r, ""); }).catch(function () {});
+      }
+    };
+    $("#d-complete-onboarding").onclick = function () {
+      if (leadStatus !== "approved") {
+        status($("#d-st"), "err", "Approve the applicant before generating a secure onboarding link.");
+        return;
+      }
+      status($("#d-st"), "load", "Creating a secure onboarding link…");
+      linkRequest(r).then(function (url) {
+        $("#d-st").className = "form-status";
+        openEmailPreview("onboarding", r, url);
+      }).catch(function () {
+        status($("#d-st"), "err", "Could not create the secure onboarding link. Check the Edge Function and Auth configuration.");
+      });
+    };
     $("#d-save").onclick = function () { var st = $("#d-st"); status(st, "load", "Saving…");
-      sb.rest("PATCH", "submissions?id=eq." + r.id, { prefer: "return=minimal", body: { status: $("#d-status").value, admin_notes: $("#d-notes").value.slice(0, 5000) || null } }).then(function () { status(st, "ok", "Saved."); loadSubs(); loadOverview(); }).catch(function (e) { guard(e); status(st, "err", "Could not save."); }); };
+      sb.rest("PATCH", "submissions?id=eq." + r.id, { prefer: "return=minimal", body: { status: $("#d-status").value, admin_notes: $("#d-notes").value.slice(0, 5000) || null } }).then(function () { leadStatus = $("#d-status").value; status(st, "ok", "Saved."); loadSubs(); loadOverview(); }).catch(function (e) { guard(e); status(st, "err", "Could not save."); }); };
     $("#d-del").onclick = function () { if (!confirm("Permanently delete this submission?")) return; sb.rest("DELETE", "submissions?id=eq." + r.id, { prefer: "return=minimal" }).then(function () { dlg.close(); loadSubs(); loadOverview(); }).catch(function (e) { guard(e); status($("#d-st"), "err", "Could not delete."); }); };
     $("#d-st").className = "form-status"; dlg.showModal();
   }

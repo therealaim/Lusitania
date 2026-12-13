@@ -1,10 +1,9 @@
-ONBOARDING DATABASE MIGRATION
+# Onboarding database setup
 
-No database changes have been applied.
+Run `20261213000000_crypto_onboarding_email.sql` after the existing Supabase setup. It adds `crypto_interests`, `email_log`, and `onboarding_applications`; it does not alter existing submissions or customer records.
 
-Before writing migration SQL, verify the existing schema,
-authentication configuration, table names, RLS policies,
-and application approval workflow.
+The `admin-onboarding-link` Edge Function checks the authenticated user against `public.admins`, creates or reuses only the onboarding account linked to the selected approved lead, and asks Supabase Auth for a recovery link. Configure the Auth link expiry and deploy the function as described in the root README.
 
-Future onboarding tables must be additive and must not
-delete, rename, or modify existing customer records.
+The database rejects Tier 3 unless `kyc_status` is `completed`. No KYC provider is integrated; only record a completed status after an actual completed KYC result.
+
+The current email-app and clipboard actions do not send mail, so they do not create `email_log` delivery records.

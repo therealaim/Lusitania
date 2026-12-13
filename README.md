@@ -1,31 +1,34 @@
 # simplelusitania
 
-Static site (HTML/CSS/JS, no build step) with Supabase as the only backend. See `BUTTONS.md` for what every button does.
+Static HTML, CSS, and JavaScript site with Supabase Auth and Postgres. No frontend build step is required. See `BUTTONS.md` for the site controls.
 
-## How it works
-1. A visitor taps **Get Started** and completes the eligibility form (name, username, email, country, age range, stage, planned amount, optional portfolio). No password is collected.
-2. It appears in the admin panel (`/admin.html` → Submissions → "Eligibility (Get Started)").
-3. You open it and choose:
-   - **Approve & email login**: marks Approved, generates a one-time temporary password (shown once, never stored) and opens an email to the applicant with their username and that password.
-   - **Ask for more info**: marks "More info needed" and opens a draft email.
-   - **Decline**.
-   The emails open in your own mail app, so nothing extra is needed in the backend.
+## Application and onboarding
+1. A visitor completes **Get Started**. Approved applicants receive a secure link to set their password.
+2. The application appears in `/admin.html` under Submissions.
+3. Admins can approve, decline, or start onboarding. Each action opens an editable email preview; no email is sent automatically.
+4. The onboarding link is generated server-side by Supabase Auth. Its recovery token is expiring and single-use; the user sets a password through Supabase Auth and completes their profile in `/onboarding/index.html`.
+5. Account Tier 3 is blocked by the database unless the KYC status is `completed`. No KYC provider or automated KYC behavior is configured by this site.
 
-There is no customer login on this website. The temporary password is for whatever platform or portal you give approved clients access to; this site does not check it.
+## Supabase setup
+1. For a new project, run `supabase/setup.sql`. For an existing project, run `supabase/update.sql` only if you have not already applied the eligibility update.
+2. Run `supabase/migrations/20261213000000_crypto_onboarding_email.sql`.
+3. Create an admin user in Supabase Authentication, then insert that Auth user's UUID and email into `public.admins`. Do not put an admin password in SQL or frontend files.
+4. Set the project URL and publishable anon key in `assets/js/supabase-config.js`. Never put the service-role key in the site.
+5. In Supabase Auth, configure the site URL and redirect allowlist to include `/onboarding/index.html`. Set the recovery/email-link expiry to a short period (for example, 10 minutes); Supabase Auth consumes each recovery token once.
+6. Configure `SITE_URL` for the Edge Function, then deploy it with `supabase functions deploy admin-onboarding-link`. Supabase supplies the Auth and service-role environment values to the function.
+7. Keep public sign-up disabled if that is your policy. Admins must be authenticated and present in `public.admins`; the Edge Function checks this before generating a link.
 
-## Setup (Supabase)
-1. Supabase → SQL Editor → run `supabase/setup.sql` (new project) **or** `supabase/update.sql` (if you ran the earlier setup before). Both are safe to re-run.
-2. `assets/js/supabase-config.js` holds the Project URL and the publishable key (already filled in).
-3. **Authentication → Sign In / Providers → turn OFF "Allow new users to sign up"**. Customers do not register here; this stops anyone from creating accounts through the API. The admin login keeps working.
-4. Admin: `/admin.html`, `info.lusitania@proton.me`. Change the password after first login.
+`crypto_interests` accepts anonymous inserts only. Its database trigger limits repeated requests and rate; only admins can read, update, or delete those interests. `email_log` is an admin-only audit table for a future sender. It is not written by the current fallback actions.
 
-## Deploy
-Upload the folder contents (so `index.html` is at the top level) to Vercel, Netlify, Cloudflare Pages or GitHub Pages. The `_headers` file (security headers) applies on Netlify and Cloudflare Pages only.
+## Email behavior
+Resend is not used. **Copy formatted HTML**, **Copy text fallback**, and **Open in my email app** are draft/fallback actions only; they do not prove delivery and do not write an email-log record. There is no automatic sending mechanism.
 
-## Optional
-Cloudflare Web Analytics token: `analytics.cloudflareToken` in `assets/js/config.js`. Empty means no beacon.
+## Deploy and size
+Deploy the static site root with `index.html` at the top level. Supabase SQL and Edge Function files are deployed separately. `_headers` applies on Netlify and Cloudflare Pages only. The deployment ignore rules omit archived duplicate artwork and original source photos; optimized WebP files are used by the site.
 
-## Please review before launch
-- Fees, minimums, withdrawal wording and the Ontario governing law are defaults set in `assets/js/config.js`; confirm they match your real offering.
-- Have counsel review the legal pages. Securities registration may be required.
-- The FAQ assistant is automated with ready-made answers and says so.
+The crypto education image path is `assets/img/crypto-education.webp`. Artwork is intentionally not included.
+
+## Review before launch
+- The current portfolio minimums, fees, and other financial claims in `assets/js/config.js` are existing site content and have not been changed as part of this update.
+- Have counsel review legal disclosures and confirm product terms before launch.
+- The FAQ assistant uses predefined answers.

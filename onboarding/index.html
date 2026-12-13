@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Client Onboarding | Lusitânia</title>
 <meta name="description" content="Complete your Lusitânia client onboarding information.">
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/sb.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/onboarding.js" defer></script>
 <style>
 :root {
   --green:#176b3a;
@@ -188,47 +192,60 @@ footer {
   </p>
 </div>
 
-<form id="onboardingForm">
+<div id="onboarding-access" role="status" aria-live="polite">
+  <p>Approved applicants receive a secure link to set their password.</p>
+</div>
+
+<section id="password-setup" class="section" hidden aria-labelledby="password-title">
+<h3 id="password-title">Set your password</h3>
+<p>Choose a password for your Lusitânia account. The secure link expires and can only be used once.</p>
+<form id="passwordForm" novalidate>
+  <div class="field">
+    <label for="new-password">New password</label>
+    <input id="new-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="72">
+  </div>
+  <div class="field">
+    <label for="confirm-password">Confirm password</label>
+    <input id="confirm-password" name="password_confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="72">
+  </div>
+  <button type="submit">Set password and continue</button>
+  <div class="form-status" role="status" aria-live="polite"></div>
+</form>
+</section>
+
+<form id="onboardingForm" hidden>
 
 <div class="section">
 <h3>Personal Information</h3>
 
 <div class="field">
 <label for="fullname">Full name</label>
-<input id="fullname" name="fullname" autocomplete="name"
+<input id="fullname" name="full_name" autocomplete="name" required maxlength="100"
 placeholder="Your full name">
 </div>
 
 <div class="grid">
 <div class="field">
-<label for="username">Preferred username</label>
-<input id="username" name="username"
-placeholder="Choose a username">
+<label for="email">Email address</label>
+<input id="email" name="email" type="email" autocomplete="email" readonly>
 </div>
 
 <div class="field">
-<label for="email">Email address</label>
-<input id="email" name="email" type="email"
-autocomplete="email" placeholder="Your email">
+<label for="country">Country of residence</label>
+<select id="country" name="country" required><option value="">Select your country</option></select>
 </div>
 </div>
 
 <div class="grid">
 <div class="field">
-<label for="country">Country of residence</label>
-<input id="country" name="country" placeholder="Country">
-</div>
-
-<div class="field">
 <label for="age">Age range</label>
 <select id="age" name="age">
 <option value="">Select</option>
-<option>Under 25</option>
-<option>25–34</option>
-<option>35–44</option>
-<option>45–54</option>
-<option>55–64</option>
-<option>65 or older</option>
+<option>Under 40</option>
+<option>40–49</option>
+<option>50–59</option>
+<option>60–69</option>
+<option>70 or older</option>
 </select>
 </div>
 </div>
@@ -241,17 +258,16 @@ autocomplete="email" placeholder="Your email">
 <label for="stage">Your retirement stage</label>
 <select id="stage" name="stage">
 <option value="">Select</option>
-<option>Planning for retirement</option>
-<option>Within 10 years of retirement</option>
-<option>Recently retired</option>
+<option>10+ years away</option>
+<option>5–10 years away</option>
+<option>Within 5 years</option>
 <option>Already retired</option>
-<option>Exploring my options</option>
 </select>
 </div>
 
 <div class="field">
 <label for="amount">Estimated amount you may allocate</label>
-<select id="amount" name="amount">
+<select id="amount" name="starting_amount">
 <option value="">Prefer not to say</option>
 <option>Under $5,000</option>
 <option>$5,000–$10,000</option>
@@ -266,59 +282,12 @@ autocomplete="email" placeholder="Your email">
 <label for="portfolio">Portfolio preference</label>
 <select id="portfolio" name="portfolio">
 <option value="">Not sure yet</option>
-<option>Retirement Growth</option>
-<option>Balanced</option>
-<option>Secure Income</option>
-<option>Flexible Income</option>
-<option>Wealth Builder</option>
+<option value="retirement-growth">Retirement Growth</option>
+<option value="balanced">Balanced</option>
+<option value="secure-income">Secure Income</option>
+<option value="flexible-income">Flexible Income</option>
+<option value="wealth-builder">Wealth Builder</option>
 </select>
-</div>
-</div>
-
-<div class="section">
-<h3>Preferred Deposit Method</h3>
-
-<p class="small" style="text-align:left">
-This is only a preference. No deposit or payment will be
-requested or processed on this page.
-</p>
-
-<div class="options">
-<label class="option">
-<input type="radio" name="deposit" value="Bank checking">
-<span>Bank account — Checking</span>
-</label>
-
-<label class="option">
-<input type="radio" name="deposit" value="Bank savings">
-<span>Bank account — Savings</span>
-</label>
-
-<label class="option">
-<input type="radio" name="deposit" value="Cryptocurrency">
-<span>Cryptocurrency</span>
-</label>
-
-<label class="option">
-<input type="radio" name="deposit" value="PayPal">
-<span>PayPal</span>
-</label>
-
-<label class="option">
-<input type="radio" name="deposit" value="Other">
-<span>Other method</span>
-</label>
-
-<label class="option">
-<input type="radio" name="deposit" value="Undecided">
-<span>I'll decide later</span>
-</label>
-</div>
-
-<div class="field" style="margin-top:17px">
-<label for="depositdetails">Additional preference (optional)</label>
-<textarea id="depositdetails" name="depositdetails"
-rows="3" placeholder="Anything else you want us to know"></textarea>
 </div>
 </div>
 
@@ -327,45 +296,26 @@ rows="3" placeholder="Anything else you want us to know"></textarea>
 
 <div class="field">
 <label for="notes">Questions or notes (optional)</label>
-<textarea id="notes" name="notes" rows="4"
+<textarea id="notes" name="notes" rows="4" maxlength="2000"
 placeholder="Share anything relevant to your onboarding"></textarea>
 </div>
 </div>
 
 <div class="notice">
-<strong>Privacy notice:</strong> This page is currently a
-development preview. It is not connected to the live database.
-Do not enter confidential financial information, bank account
-numbers, passwords, wallet keys or sensitive documents.
+<strong>Privacy notice:</strong> Your onboarding details are saved to the account associated with this secure link. Do not enter passwords, bank details, wallet keys, recovery phrases, or sensitive documents in the profile fields.
 </div>
 
-<button type="submit">Continue</button>
+<button type="submit">Save onboarding information</button>
 
-<div id="message">
-<strong>Preview only.</strong><br>
-The onboarding page design is ready, but secure authentication
-and database submission have not yet been connected.
-Your information has not been submitted or saved.
-</div>
+<div id="message" role="status" aria-live="polite"></div>
 
 </form>
 </div>
 </main>
 
 <footer>
-Lusitânia · Client Onboarding · Development Preview
+Lusitânia · Client Onboarding
 </footer>
-
-<script>
-document.getElementById("onboardingForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  document.getElementById("message").style.display="block";
-  document.getElementById("message").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
-});
-</script>
 
 </body>
 </html>

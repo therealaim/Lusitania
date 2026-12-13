@@ -147,7 +147,7 @@
 
   /* ---------- header / footer ---------- */
   var page = (location.pathname.split("/").pop() || "index.html");
-  var nav = [["Home", "index.html"], ["Investment Opportunities", "investments.html"], ["How It Works", "index.html#how"], ["Retirement Planning", "planning.html"], ["About Us", "about.html"]];
+  var nav = [["Home", "index.html"], ["Investment Opportunities", "investments.html"], ["How It Works", "index.html#how"], ["Retirement Planning", "planning.html"], [C.crypto.navLabel, "crypto.html"], ["About Us", "about.html"]];
   function isActive(href) { var h = href.split("#")[0]; return href.indexOf("#") < 0 && (h === page || (page === "" && h === "index.html")); }
   function selectorHTML(where) {
     if (!C.features.countrySelector) return "";
@@ -210,6 +210,29 @@
     $$("[data-close]", d).forEach(function (x) { x.addEventListener("click", function () { set(false); }); });
     $$("a", d).forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) set(false); });
+  }
+
+  function lazyBackgrounds() {
+    var targets = $$("[data-bg-image]");
+    function load(el) {
+      var source = el.dataset.bgImage;
+      if (!source) return;
+      el.style.backgroundImage = 'url("' + new URL(source, location.href).href + '")';
+      el.removeAttribute("data-bg-image");
+    }
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach(load);
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          load(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "80px 0px" });
+    targets.forEach(function (el) { observer.observe(el); });
   }
 
   /* ---------- analytics ---------- */
@@ -334,6 +357,7 @@
   function init() {
     captureAttribution(); buildHeader(); buildFooter(); paintIcons(document);
     if (window.LUS_MODULES) window.LUS_MODULES(LUS);   // portfolios, calculator, assistant (modules.js)
+    lazyBackgrounds();
     fillMsgs(); fillAllCountrySelects(); buildSelector(); bindDrawer(); bindForms(); bindTracking(); paintIcons(document);
     refreshAll(); reveal(); loadBeacon(); LUS._ready = true; LUS.track("page_view"); document.dispatchEvent(new CustomEvent("lus:ready"));
     loadRates().then(function () { LUS.ratesLoaded = true; document.dispatchEvent(new CustomEvent("lus:rates")); });
