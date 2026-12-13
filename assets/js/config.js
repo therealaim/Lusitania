@@ -92,14 +92,22 @@ window.LUSITANIA_CONFIG = {
   crypto: {
     navLabel: "Crypto",
     footerLabel: "Crypto",
-    cardTitle: "Crypto Guidance",
-    cardBody: "Understand common risks before making decisions about crypto.",
+    cardTitle: "Crypto Investing & Guidance",
+    cardBody: "Learn about crypto investing risks, independent platforms, and ways to protect yourself.",
     exploreLabel: "Explore Crypto",
     image: "assets/img/crypto-education.webp",
     pageTitle: "Crypto Guidance",
     pageDescription: "Plain-language information about crypto risks and ways to protect yourself.",
     intro: "Crypto assets can change in value quickly and may be difficult to recover if something goes wrong.",
     highRisk: "Crypto is high risk. You could lose all the money you put into it.",
+    investmentTitle: "Considering crypto as an investment?",
+    investmentIntro: "Crypto services and investment products differ. Lusitânia does not currently offer crypto investments, accounts, trading, custody, payments, or transfers.",
+    investmentItems: [
+      { title: "Understand the product", body: "Find out what asset or service you would actually receive, how it is held, what it costs, and what protections apply. A payment feature is not the same as an investment." },
+      { title: "Check providers independently", body: "Grey and Binance are independent third-party examples, not Lusitânia products or partners, and are not recommendations. Check current services, local availability, and applicable protections directly with each provider." },
+      { title: "Plan for a total loss", body: "Do not invest money you cannot afford to lose. Crypto prices can fall sharply, and you may not be able to recover funds or access an account." }
+    ],
+    investmentDisclaimer: "This information is educational, not an offer, recommendation, or financial advice. Lusitânia does not facilitate crypto transactions.",
     riskItems: [
       { title: "Scams", body: "Scammers may promise quick profits, impersonate people you trust, or pressure you to act fast. Pause and verify independently before sharing information or money." },
       { title: "Fake platforms", body: "A website or app can look real and still be fraudulent. Check the service through trusted, independent sources; an attractive website is not proof that it is legitimate." },
@@ -138,6 +146,35 @@ window.LUSITANIA_CONFIG = {
       success: "Thank you. Your request has been received.",
       error: "We could not submit your request. Please try again later."
     }
+  },
+
+  /* ---------- Loan inquiry ---------- */
+  loans: {
+    navLabel: "Loans",
+    cardTitle: "Loan Options",
+    cardBody: "Register interest in loan options; this is not a credit application.",
+    exploreLabel: "Explore Loan Options",
+    pageTitle: "Loan Options Inquiry",
+    pageDescription: "Register general interest in loan options with Lusitânia.",
+    intro: "Tell us what kind of loan options you are interested in. Do not include sensitive financial or identity details.",
+    notice: "Lusitânia is not a bank or lender and does not currently offer, arrange, or approve loans. This is a general interest inquiry, not a credit application, quote, or promise of service.",
+    formTitle: "Register your interest",
+    formIntro: "Share only the general details below. If a suitable service becomes available, we may contact you using the email address provided.",
+    nameLabel: "Full name",
+    emailLabel: "Email address",
+    countryLabel: "Country of residence",
+    loanTypeLabel: "Type of loan options",
+    loanTypeOptions: ["Personal", "Home or mortgage", "Auto", "Education", "Small business", "Debt consolidation", "Other"],
+    purposeLabel: "Main purpose",
+    purposeOptions: ["Purchase", "Refinance", "Consolidate debt", "Education", "Business costs", "Personal expenses", "Other"],
+    amountLabel: "Approximate amount range (optional)",
+    amountOptions: ["Prefer not to say", "Under $5,000", "$5,000–$24,999", "$25,000–$99,999", "$100,000 or more"],
+    timelineLabel: "When are you exploring options?",
+    timelineOptions: ["Just researching", "Within 3 months", "In 3–12 months", "Later than 12 months"],
+    consentLabel: "I agree to be contacted about this inquiry.",
+    submitLabel: "Register interest",
+    submitSuccess: "Thank you. Your loan-options inquiry has been received. This is not a loan application or approval.",
+    privacyNote: "Do not enter your Social Security or tax number, bank or card details, income documents, passwords, or identity documents."
   },
 
   /* ---------- Portfolios ----------
@@ -249,7 +286,7 @@ window.LUSITANIA_CONFIG = {
   /* ---------- Footer / social ---------- */
   social: [],  // e.g. { name:"LinkedIn", url:"https://…" } — add ONLY real accounts; nothing is shown while empty
   footer: {
-    explore: [ ["Investment Opportunities", "investments.html"], ["Retirement Planning", "planning.html"], ["Crypto", "crypto.html"], ["About Us", "about.html"], ["Find Lusitânia Near You", "locations.html"] ],
+    explore: [ ["Investment Opportunities", "investments.html"], ["Retirement Planning", "planning.html"], ["Crypto", "crypto.html"], ["Loans", "loans.html"], ["About Us", "about.html"], ["Find Lusitânia Near You", "locations.html"] ],
     support: [ ["FAQ & Assistant", "support.html"], ["Contact Support", "support.html#human"], ["Get Started", "get-started.html"] ],
     legal:   [ ["Privacy Policy", "legal.html#privacy"], ["Cookies & Storage", "legal.html#storage"], ["Terms & Conditions", "legal.html#terms"], ["Investment Risk Disclosure", "legal.html#risk"], ["Fee Disclosure", "legal.html#fees"], ["Eligibility & Jurisdiction", "legal.html#eligibility"] ]
   },

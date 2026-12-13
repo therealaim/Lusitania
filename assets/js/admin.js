@@ -8,6 +8,11 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function status(box, kind, msg) { box.className = "form-status show " + kind; box.textContent = msg; }
   var TYPES = { contact_request: "Contact request", assistance_request: "Assistance request", human_support: "Support request", eligibility: "Eligibility (Get Started)", branch_inquiry: "Location request", investment_inquiry: "Investment inquiry" };
+  function typeLabel(row) {
+    return row.form_type === "contact_request" && row.data && row.data.inquiry_type === "loan"
+      ? "Loan inquiry"
+      : TYPES[row.form_type] || row.form_type;
+  }
   var STAT = ["new", "in_progress", "approved", "more_info", "declined", "resolved", "spam"];
   function when(t) { try { return new Date(t).toLocaleString(); } catch (e) { return t; } }
   function safeQ(q) { return String(q || "").replace(/[^A-Za-z0-9@._ \-]/g, "").slice(0, 60); }
@@ -39,6 +44,7 @@
       $$("[role=tab]").forEach(function (x) { x.setAttribute("aria-selected", x === t); });
       $$("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
       if (t.dataset.tab === "submissions" && !loaded.s) { loaded.s = 1; loadSubs(true); }
+      if (t.dataset.tab === "crypto-interests" && !loaded.c) { loaded.c = 1; loadCryptoInterests(); }
       if (t.dataset.tab === "users" && !loaded.u) { loaded.u = 1; loadUsers(); }
       if (t.dataset.tab === "events" && !loaded.e) { loaded.e = 1; loadEvents(); }
     });
@@ -73,7 +79,9 @@
   var page = 0, SIZE = 25, hasNext = false;
   function subQuery(limit, offset) {
     var q = "submissions?select=*&order=created_at.desc&limit=" + limit + "&offset=" + offset, f = $("#f-type").value, s = $("#f-status").value, t = safeQ($("#f-q").value);
-    if (f) q += "&form_type=eq." + f; if (s) q += "&status=eq." + s;
+    if (f === "loan") q += "&form_type=eq.contact_request&data->>inquiry_type=eq.loan";
+    else if (f) q += "&form_type=eq." + f;
+    if (s) q += "&status=eq." + s;
     if (t) q += "&or=(name.ilike.*" + encodeURIComponent(t) + "*,email.ilike.*" + encodeURIComponent(t) + "*)";
     return q;
   }
@@ -84,12 +92,27 @@
       if (!rows.length) { box.appendChild(el("p", "small", "No submissions match.")); }
       else {
         var t = el("table", "tbl clickable"), hd = el("thead"), tr = el("tr"); ["Received", "Type", "Name", "Email", "Country", "Status"].forEach(function (c) { tr.appendChild(el("th", "", c)); }); hd.appendChild(tr); t.appendChild(hd);
-        var tb = el("tbody"); rows.forEach(function (r) { var x = el("tr"); x.tabIndex = 0; [when(r.created_at), TYPES[r.form_type] || r.form_type, r.name || "—", r.email || "—", r.country || "—"].forEach(function (c) { x.appendChild(el("td", "", c)); }); var td = el("td"); td.appendChild(el("span", "pill " + r.status, r.status.replace("_", " "))); x.appendChild(td);
+        var tb = el("tbody"); rows.forEach(function (r) { var x = el("tr"); x.tabIndex = 0; [when(r.created_at), typeLabel(r), r.name || "—", r.email || "—", r.country || "—"].forEach(function (c) { x.appendChild(el("td", "", c)); }); var td = el("td"); td.appendChild(el("span", "pill " + r.status, r.status.replace("_", " "))); x.appendChild(td);
           x.addEventListener("click", function () { openSub(r); }); x.addEventListener("keydown", function (e) { if (e.key === "Enter") openSub(r); }); tb.appendChild(x); });
         t.appendChild(tb); box.appendChild(t);
       }
       $("#pg-prev").disabled = page === 0; $("#pg-next").disabled = !hasNext; $("#pg-info").textContent = "Page " + (page + 1);
     }).catch(function (e) { guard(e); status(st, "err", "Could not load submissions."); });
+  }
+  function loadCryptoInterests() {
+    var st = $("#crypto-interests-status");
+    status(st, "load", "Loading crypto interests…");
+    sb.rest("GET", "crypto_interests?select=created_at,name,email,country,question_interest&order=created_at.desc&limit=200")
+      .then(function (rows) {
+        table($("#t-crypto-interests"), ["Received", "Name", "Email", "Country", "Topic"], rows.map(function (row) {
+          return [when(row.created_at), row.name, row.email, row.country, String(row.question_interest || "").replace(/_/g, " ")];
+        }), "No crypto guidance requests yet.");
+        st.className = "form-status";
+      })
+      .catch(function (e) {
+        guard(e);
+        status(st, "err", "Could not load crypto interests. Confirm the crypto migration is installed and this account is in public.admins.");
+      });
   }
   ["f-type", "f-status"].forEach(function (id) { $("#" + id).addEventListener("change", function () { loadSubs(true); }); });
   $("#f-q").addEventListener("keydown", function (e) { if (e.key === "Enter") loadSubs(true); });
@@ -197,12 +220,33 @@
         return result.setup_url;
       });
   };
+  function linkErrorMessage(error) {
+    var code = error && (error.code || error.message) || "";
+    if (error && (error.status === 404 || /NOT_FOUND|function.*not.*found/i.test(code))) return "The onboarding Edge Function is not deployed at this Supabase project. Deploy admin-onboarding-link and try again.";
+    var messages = {
+      server_configuration_missing: "The Edge Function is missing server settings. Configure SITE_URL and confirm its Supabase environment variables.",
+      invalid_site_url: "SITE_URL must be the public HTTPS address of this website.",
+      admin_required: "Your signed-in Supabase user is not listed in public.admins.",
+      admin_check_failed: "The function could not check public.admins. Confirm the migration/setup and inspect Edge Function logs.",
+      invalid_session: "Your admin session was not accepted by Supabase. Sign out, sign in again, and retry.",
+      lead_must_be_approved: "The lead must be approved before onboarding can start.",
+      account_exists_not_linked: "A Supabase Auth account already uses this email but is not linked to this lead. Verify the applicant account before proceeding.",
+      account_creation_failed: "Supabase Auth could not create the applicant account. Check Auth settings and Edge Function logs.",
+      onboarding_lookup_failed: "The onboarding table could not be read. Confirm the onboarding SQL migration was applied to this Supabase project.",
+      onboarding_setup_failed: "The applicant account was created but onboarding setup failed. Inspect Edge Function logs before retrying.",
+      secure_link_generation_failed: "Supabase Auth could not generate the recovery link. Check Auth redirect URLs include SITE_URL/onboarding/index.html, then inspect Edge Function logs.",
+      lead_lookup_failed: "The approved lead could not be loaded. Check the Supabase submissions table and Edge Function logs.",
+      lead_email_invalid: "This lead does not have a valid email address."
+    };
+    if (messages[code]) return messages[code];
+    return "Could not create the secure onboarding link" + (error && error.status ? " (HTTP " + error.status + ")" : "") + ". Check the Edge Function deployment and Supabase function logs.";
+  }
   function kv(box, obj) {
     Object.keys(obj || {}).forEach(function (k) { var v = obj[k]; if (v === null || v === "" || v === undefined) return;
       var row = el("div", "kv"); row.appendChild(el("dt", "", k.replace(/_/g, " "))); row.appendChild(el("dd", "", typeof v === "object" ? JSON.stringify(v, null, 1) : String(v))); box.appendChild(row); });
   }
   function openSub(r) {
-    $("#d-title").textContent = (TYPES[r.form_type] || r.form_type) + " — " + when(r.created_at);
+    $("#d-title").textContent = typeLabel(r) + " — " + when(r.created_at);
     var d = $("#d-data"); d.textContent = ""; kv(d, r.data); var c = $("#d-ctx"); c.textContent = ""; kv(c, { page: r.context && r.context.page, display_currency: r.context && r.context.display_currency, source: r.context && r.context.attribution });
     $("#d-status").value = r.status; $("#d-notes").value = r.admin_notes || ""; var m = $("#d-mail");
     if (r.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { m.hidden = false; m.href = "mailto:" + encodeURIComponent(r.email).replace("%40", "@") + "?subject=" + encodeURIComponent("Re: your Lusitânia request"); } else m.hidden = true;
@@ -223,7 +267,7 @@
       var approval = leadStatus === "approved" ? Promise.resolve() : setStatus("approved", "Approved " + new Date().toISOString().slice(0, 10) + ".");
       approval.then(function () { return linkRequest(r); })
         .then(function (url) { openEmailPreview("approved", r, url); })
-        .catch(function () { status($("#d-st"), "err", "The application status was saved, but the secure setup link could not be created. Check the Edge Function and Auth configuration."); });
+        .catch(function (error) { status($("#d-st"), "err", "The application status was saved, but the secure setup link could not be created. " + linkErrorMessage(error)); });
     };
     $("#d-moreinfo").onclick = function () {
       setStatus("more_info", "Asked for more information " + new Date().toISOString().slice(0, 10) + ".")
@@ -244,8 +288,8 @@
       linkRequest(r).then(function (url) {
         $("#d-st").className = "form-status";
         openEmailPreview("onboarding", r, url);
-      }).catch(function () {
-        status($("#d-st"), "err", "Could not create the secure onboarding link. Check the Edge Function and Auth configuration.");
+      }).catch(function (error) {
+        status($("#d-st"), "err", linkErrorMessage(error));
       });
     };
     $("#d-save").onclick = function () { var st = $("#d-st"); status(st, "load", "Saving…");
@@ -261,7 +305,7 @@
     var st = $("#subs-status"); status(st, "load", "Preparing export…");
     sb.rest("GET", subQuery(5000, 0)).then(function (rows) {
       var head = ["received", "type", "status", "name", "email", "country", "page", "source", "data", "admin_notes"], out = [head.join(",")];
-      rows.forEach(function (r) { out.push([r.created_at, r.form_type, r.status, r.name, r.email, r.country, r.context && r.context.page, r.context && r.context.attribution, r.data, r.admin_notes].map(csvCell).join(",")); });
+      rows.forEach(function (r) { out.push([r.created_at, typeLabel(r), r.status, r.name, r.email, r.country, r.context && r.context.page, r.context && r.context.attribution, r.data, r.admin_notes].map(csvCell).join(",")); });
       var a = el("a"); a.href = URL.createObjectURL(new Blob(["﻿" + out.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "lusitania-submissions-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); status(st, "ok", "Exported " + rows.length + " rows.");
     }).catch(function (e) { guard(e); status(st, "err", "Export failed."); });
   });

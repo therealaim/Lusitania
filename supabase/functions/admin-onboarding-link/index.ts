@@ -53,7 +53,8 @@ Deno.serve(async (request: Request) => {
     .select("user_id")
     .eq("user_id", userResult.user.id)
     .maybeSingle();
-  if (adminError || !adminRow) return respond(403, { error: "admin_required" });
+  if (adminError) return respond(500, { error: "admin_check_failed" });
+  if (!adminRow) return respond(403, { error: "admin_required" });
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -69,6 +70,17 @@ Deno.serve(async (request: Request) => {
   }
   if (typeof lead.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)) {
     return respond(422, { error: "lead_email_invalid" });
+  }
+
+  let redirectTo: string;
+  try {
+    const configuredSite = new URL(siteUrl);
+    if (configuredSite.protocol !== "https:" && configuredSite.hostname !== "localhost") {
+      return respond(500, { error: "invalid_site_url" });
+    }
+    redirectTo = new URL("/onboarding/index.html", configuredSite).toString();
+  } catch {
+    return respond(500, { error: "invalid_site_url" });
   }
 
   const { data: existing, error: existingError } = await admin
@@ -124,23 +136,25 @@ Deno.serve(async (request: Request) => {
     }
   }
 
-  let redirectTo: string;
+  let actionLink: string | null = null;
   try {
-    const configuredSite = new URL(siteUrl);
-    if (configuredSite.protocol !== "https:" && configuredSite.hostname !== "localhost") {
-      return respond(500, { error: "invalid_site_url" });
+    const result = await admin.auth.admin.generateLink({
+      type: "recovery",
+      email: lead.email,
+      options: { redirectTo },
+    });
+    if (result.error) {
+      console.error("admin-onboarding-link: Supabase Auth link generation failed", {
+        code: result.error.code || "unknown",
+        status: result.error.status || 0,
+      });
+    } else {
+      actionLink = result.data?.properties?.action_link || null;
     }
-    redirectTo = new URL("/onboarding/index.html", configuredSite).toString();
   } catch {
-    return respond(500, { error: "invalid_site_url" });
+    console.error("admin-onboarding-link: Supabase Auth link generation request failed");
   }
-
-  const { data: link, error: linkError } = await admin.auth.admin.generateLink({
-    type: "recovery",
-    email: lead.email,
-    options: { redirectTo },
-  });
-  if (linkError || !link.properties.action_link) {
+  if (!actionLink) {
     if (createdUserId) {
       await admin.from("onboarding_applications").delete().eq("lead_id", leadId);
       await admin.auth.admin.deleteUser(createdUserId);
@@ -148,5 +162,5 @@ Deno.serve(async (request: Request) => {
     return respond(500, { error: "secure_link_generation_failed" });
   }
 
-  return respond(200, { setup_url: link.properties.action_link });
+  return respond(200, { setup_url: actionLink });
 });

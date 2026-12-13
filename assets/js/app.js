@@ -147,7 +147,7 @@
 
   /* ---------- header / footer ---------- */
   var page = (location.pathname.split("/").pop() || "index.html");
-  var nav = [["Home", "index.html"], ["Investment Opportunities", "investments.html"], ["How It Works", "index.html#how"], ["Retirement Planning", "planning.html"], [C.crypto.navLabel, "crypto.html"], ["About Us", "about.html"]];
+  var nav = [["Home", "index.html"], ["Investment Opportunities", "investments.html"], ["How It Works", "index.html#how"], ["Retirement Planning", "planning.html"], [C.crypto.navLabel, "crypto.html"], [C.loans.navLabel, "loans.html"], ["About Us", "about.html"]];
   function isActive(href) { var h = href.split("#")[0]; return href.indexOf("#") < 0 && (h === page || (page === "" && h === "index.html")); }
   function selectorHTML(where) {
     if (!C.features.countrySelector) return "";
@@ -284,7 +284,7 @@
       context: { page: location.pathname.split("/").pop() || "index.html", site_country: S.country, display_currency: S.currency, attribution: attr || {} } };
     inflight[key] = true;
     return LUS.sb.rest("POST", "submissions", { body: row, prefer: "return=minimal" })
-      .then(function () { last[key] = Date.now(); sstore("lus_sent", last); return { status: "success", message: formType === "eligibility" ? "Thank you. We will review your details and email you at the address provided." : M.success }; })
+      .then(function () { last[key] = Date.now(); sstore("lus_sent", last); return { status: "success", message: formType === "eligibility" ? "Thank you. We will review your details and email you at the address provided." : safe.inquiry_type === "loan" ? C.loans.submitSuccess : M.success }; })
       .catch(function (e) { if (formType === "eligibility" && e && (e.status === 409 || e.code === "23505")) return { status: "error", message: "That username is already taken. Please choose another." }; var rl = e && (e.status === 429 || e.code === "PT429" || /rate_limited/.test(e.message || "")); return { status: "error", message: rl ? M.rateLimited : M.error }; })
       .then(function (res) { delete inflight[key]; return res; });
   };
